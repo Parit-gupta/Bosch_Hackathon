@@ -8,7 +8,13 @@
 
 1. **Strict Dataset Isolation** — Every dataset runs an independent parsing, unit-construction, detection, calibration, and fusion pipeline. Uncalibrated scores are never compared across domains, and events are never correlated across unrelated datasets.
 2. **Strict Label Separation** — Ground-truth labels live exclusively in `labels.parquet` and are never merged into feature tables (`event_windows.parquet` / `unit_template_counts.parquet`).
-3. **Zero Data Leakage** — Drain3 templates, statistical baselines, Isolation Forest / PCA models, pattern transition tables, and score calibrators are fitted on training data only.
+3. **Zero Data Leakage & Regime Transparency** — Drain3 templates, statistical baselines, ML models, pattern transition tables, and calibrators are fitted on training data only.
+   - **HDFS Semi-Supervised Detectors:** All HDFS baseline detectors fitted on normal-only training blocks (using `labels.parquet` to filter `fit_mask = train & (label == 0)`) are explicitly marked **semi-supervised** in `evaluation_report.json`:
+     - Statistical: `stat_zscore_unit_length`, `stat_iqr_duration`, `stat_zscore_value_max`, `stat_template_jsd`
+     - ML: `ml_iforest_counts`, `ml_pca_recon`, `ml_ecod_counts`, `ml_hbos_counts`, `ml_lof_counts`, `ml_autoencoder_recon`
+     - Pattern: `pattern_unseen_template`, `pattern_rare_transitions`
+     - Rule baseline: `rule_hdfs_replica_deviation` (`rule_hdfs_exception_templates` is domain-knowledge unsupervised; `ml_lgbm_supervised` is **supervised** on train labels only and reported separately as `supervised_reference`, excluded from the ensemble).
+   - **OpenStack, Apache, Linux:** Strictly **unsupervised** (no labels used during training).
 4. **Honest Evaluation** — Outputs represent **anomaly detection and early-warning indicators**, not timestamped failure prediction. Accuracy/F1 metrics are reported only where strong labels exist (HDFS); weak/unlabelled datasets report rank analysis, manual top-20 review, and clearly labelled synthetic sanity checks.
 5. **Verifiable Evidence** — Every flagged anomaly links directly to real supporting log lines (`evidence_records.parquet`) and deterministic, value-grounded explanations (observed value, training baseline, deviation, and fired detectors).
 

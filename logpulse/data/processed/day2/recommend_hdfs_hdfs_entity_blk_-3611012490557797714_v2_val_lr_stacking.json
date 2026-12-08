@@ -1,0 +1,43 @@
+{
+  "found": true,
+  "dataset_name": "hdfs",
+  "anomaly_id": "hdfs:hdfs:entity:blk_-3611012490557797714:v2_val_lr_stacking",
+  "anomaly_category": "abnormal_sequence",
+  "risk_level": "critical",
+  "matched_playbooks": [
+    "pb_hdfs_replica_or_unseen"
+  ],
+  "evidence_ids": [
+    "hdfs:hdfs:entity:blk_-3611012490557797714:v2_val_lr_stacking:1",
+    "hdfs:hdfs:entity:blk_-3611012490557797714:v2_val_lr_stacking:2",
+    "hdfs:hdfs:entity:blk_-3611012490557797714:v2_val_lr_stacking:3"
+  ],
+  "verified_actions": [
+    {
+      "playbook_id": "pb_hdfs_replica_or_unseen",
+      "action": "Check NameNode replication queue (`hdfs dfsadmin -report`) for under-replicated or corrupt blocks.",
+      "basis": "Apache Hadoop HDFS Commands Guide (dfsadmin)",
+      "verified": true,
+      "risk_of_action": "low (read-only cluster status)",
+      "evidence_ids": [
+        "hdfs:hdfs:entity:blk_-3611012490557797714:v2_val_lr_stacking:1",
+        "hdfs:hdfs:entity:blk_-3611012490557797714:v2_val_lr_stacking:2",
+        "hdfs:hdfs:entity:blk_-3611012490557797714:v2_val_lr_stacking:3"
+      ]
+    }
+  ],
+  "general_suggestions": [
+    {
+      "playbook_id": "pb_hdfs_replica_or_unseen",
+      "action": "Review recent Hadoop configuration or client job deployments if unseen templates appear.",
+      "basis": "General incident triage practice",
+      "verified": false,
+      "risk_of_action": "low",
+      "evidence_ids": [
+        "hdfs:hdfs:entity:blk_-3611012490557797714:v2_val_lr_stacking:1",
+        "hdfs:hdfs:entity:blk_-3611012490557797714:v2_val_lr_stacking:2",
+        "hdfs:hdfs:entity:blk_-3611012490557797714:v2_val_lr_stacking:3"
+      ]
+    }
+  ]
+}

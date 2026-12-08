@@ -5,7 +5,14 @@ scikit-learn==1.9.1
 scipy==1.17.1
 pyarrow==26.0.1
 drain3==0.9.11
+networkx==3.6.1
+pyod==3.6.9
+lightgbm==4.7.0
 pytest==9.2.0
 PyYAML==6.0.4
 plotly==7.2.0
 streamlit==1.68.0
+fastapi==0.165.2
+uvicorn==0.55.0
+python-multipart==0.0.34
+httpx==0.29.0

@@ -1,0 +1,100 @@
+# Day 2 Recommendation Playbooks
+# Separates documented, evidence-backed ("verified: true") runbook actions
+# from general operational suggestions ("verified: false").
+
+playbooks:
+  - id: "pb_hdfs_write_exception"
+    datasets: ["hdfs"]
+    match_categories: ["repeated_failure"]
+    match_pattern: "writeBlock.*exception|PacketResponder.*Interrupted|BlockInfo not found"
+    actions:
+      - action: "Inspect DataNode network connectivity, disk health, and Xceiver thread limits on the affected block replica hosts."
+        basis: "Apache Hadoop HDFS Troubleshooting Guide (DataXceiver IOException & PacketResponder Interrupted)"
+        verified: true
+        risk_of_action: "low (read-only diagnostics)"
+      - action: "Run `hdfs fsck / -blocks -locations` to verify replica integrity before triggering manual block recovery."
+        basis: "Apache Hadoop HDFS Commands Guide (hdfs fsck)"
+        verified: true
+        risk_of_action: "low (metadata read)"
+      - action: "Consider rebalancing DataNode storage volumes if volumeMap deletion errors recur across multiple blocks."
+        basis: "General HDFS cluster operations best practice"
+        verified: false
+        risk_of_action: "medium (background I/O load)"
+
+  - id: "pb_hdfs_replica_or_unseen"
+    datasets: ["hdfs"]
+    match_categories: ["abnormal_sequence", "unseen_pattern", "frequency_spike"]
+    match_pattern: "replica|unseen|addStoredBlock"
+    actions:
+      - action: "Check NameNode replication queue (`hdfs dfsadmin -report`) for under-replicated or corrupt blocks."
+        basis: "Apache Hadoop HDFS Commands Guide (dfsadmin)"
+        verified: true
+        risk_of_action: "low (read-only cluster status)"
+      - action: "Review recent Hadoop configuration or client job deployments if unseen templates appear."
+        basis: "General incident triage practice"
+        verified: false
+        risk_of_action: "low"
+
+  - id: "pb_openstack_latency_lifecycle"
+    datasets: ["openstack"]
+    match_categories: ["abnormal_sequence", "frequency_spike", "unseen_pattern"]
+    match_pattern: "Took .* seconds|timeout|Creating image|nova"
+    actions:
+      - action: "Inspect `nova-compute` and `libvirtd` host CPU/I/O saturation and Glance image-cache transfer latency on the compute node."
+        basis: "OpenStack Operations Guide — Compute Troubleshooting (slow instance spawn)"
+        verified: true
+        risk_of_action: "low (read-only host telemetry)"
+      - action: "Verify Neutron/Cinder volume attach health if VM lifecycle stalls before `Instance spawned successfully`."
+        basis: "OpenStack Administrator Guide — Instance Provisioning Lifecycle"
+        verified: true
+        risk_of_action: "low (read-only API/service check)"
+      - action: "Consider live-migrating workloads off the degraded hypervisor if spawn latency remains >2x baseline."
+        basis: "General cloud capacity management practice"
+        verified: false
+        risk_of_action: "medium (VM migration network load)"
+
+  - id: "pb_apache_modjk_worker"
+    datasets: ["apache"]
+    match_categories: ["repeated_failure", "frequency_spike", "unseen_pattern"]
+    match_pattern: "workerEnv in error state|SIGTERM|socket pool|File does not exist"
+    actions:
+      - action: "Inspect backend Tomcat/AJP worker health, `workers.properties` connection timeouts, and `MaxRequestWorkers` scoreboard slots."
+        basis: "Apache Tomcat Connectors (mod_jk) Reference & Troubleshooting Guide"
+        verified: true
+        risk_of_action: "low (config & status inspection)"
+      - action: "Check `httpd` error rate burst windows against client IP scan/404 floods and rate-limit abusive clients at the reverse proxy."
+        basis: "General web tier traffic mitigation practice"
+        verified: false
+        risk_of_action: "medium (risk of blocking legitimate NATed clients)"
+
+  - id: "pb_linux_security_exploit"
+    datasets: ["linux"]
+    match_categories: ["security_pattern"]
+    match_pattern: "gethostbyname error|authentication failure|user unknown"
+    actions:
+      - action: "Immediately audit/disable `rpc.statd` exposure or patch `nfs-utils` if `gethostbyname` format-string exploit payloads appear."
+        basis: "CVE-2000-0666 / CERT Advisory CA-2000-17 (rpc.statd format string vulnerability)"
+        verified: true
+        risk_of_action: "medium (stopping rpc.statd impacts NFS file locking)"
+      - action: "Block offending `rhost` IPs and verify `/var/log/secure` / PAM SSH brute-force attempts."
+        basis: "Linux Security & OpenSSH Hardening Guide"
+        verified: true
+        risk_of_action: "low-to-medium (firewall rule update)"
+      - action: "Rotate privileged credentials and audit `uid=0` / `su` sessions opened during the same window."
+        basis: "General incident containment practice"
+        verified: false
+        risk_of_action: "medium (active session disruption)"
+
+  - id: "pb_linux_kernel_oom"
+    datasets: ["linux"]
+    match_categories: ["repeated_failure", "unseen_pattern", "frequency_spike", "other"]
+    match_pattern: "Out of Memory|Killed process|parity|kernel"
+    actions:
+      - action: "Review `dmesg` / OOM-killer victim selection and per-process RSS limits (`ulimit` / cgroups) on the host."
+        basis: "Linux Kernel Documentation — Out Of Memory Management"
+        verified: true
+        risk_of_action: "low (read-only inspection)"
+      - action: "Schedule hardware memory diagnostics if bus parity/ECC errors appear in kernel logs."
+        basis: "General infrastructure reliability practice"
+        verified: false
+        risk_of_action: "medium (requires maintenance window)"

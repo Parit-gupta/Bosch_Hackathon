@@ -1,12 +1,12 @@
 {
   "dataset_name": "apache",
   "stage": "detection_fusion_evidence",
-  "git_commit": null,
-  "config_hash": "5fc4fabc4e65e4b4",
+  "git_commit": "2ca0837280bc3983eadb80dfe5737a667de6f31e",
+  "config_hash": "dc94ab00f8a5567d",
   "random_seed": 42,
-  "start_time_utc": "2026-12-07T10:32:07.309829+00:00",
-  "end_time_utc": "2026-12-07T10:32:11.513035+00:00",
-  "duration_s": 4.203,
+  "start_time_utc": "2026-12-07T21:49:38.616843+00:00",
+  "end_time_utc": "2026-12-07T21:50:05.621887+00:00",
+  "duration_s": 27.005,
   "library_versions": {
     "python": "3.11.9",
     "pandas": "3.0.5",
@@ -41,8 +41,8 @@
     }
   ],
   "row_counts": {
-    "detector_scores": 31041,
-    "anomaly_results": 241,
-    "evidence_records": 723
+    "detector_scores": 51735,
+    "anomaly_results": 302,
+    "evidence_records": 906
   }
 }

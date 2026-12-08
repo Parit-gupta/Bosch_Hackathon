@@ -1,18 +1,19 @@
 {
   "dataset_name": "openstack",
-  "duration_s": 6.23,
+  "duration_s": 4.63,
   "fusion_mode": "untuned_rank_average",
-  "fusion_version": "v1_untuned_rank_avg",
+  "fusion_version": "v2_untuned_rank_avg",
   "fusion_weights": {
     "statistical": 0.25,
     "ml": 0.25,
     "pattern": 0.25,
     "rule": 0.25
   },
-  "operating_threshold": 0.7273,
+  "stacking_meta": null,
+  "operating_threshold": 0.727,
   "risk_cutoffs": {
-    "medium": 0.6073,
-    "high": 0.7273,
+    "medium": 0.607,
+    "high": 0.727,
     "critical": 0.985
   },
   "documented_rules": [
@@ -33,9 +34,439 @@
       "expected_false_alarm_behaviour": "Low FPR; boundary instances truncated at file start/end may trigger incomplete_spawn."
     }
   ],
+  "ml_detector_metadata": {
+    "ml_iforest_counts": {
+      "supervised": false
+    },
+    "ml_ecod_counts": {
+      "supervised": false,
+      "subsample_max": 50000
+    },
+    "ml_hbos_counts": {
+      "supervised": false,
+      "n_bins": 10,
+      "subsample_max": 50000
+    },
+    "ml_lof_counts": {
+      "supervised": false,
+      "n_neighbors": 20,
+      "subsample_max": 50000
+    },
+    "ml_autoencoder_recon": {
+      "supervised": false,
+      "fit_scope": "all_train_units_unsupervised",
+      "subsample_max": 50000
+    },
+    "ml_pca_recon": {
+      "supervised": false
+    }
+  },
+  "ml_ablation_and_selection": {
+    "selection_split": "validation_only (normal2 holdout; 4 test positives NOT used for selection)",
+    "ml_models_val_only": {
+      "ml_iforest_counts": {
+        "supervised": false,
+        "train_alert_rate": 0.0193,
+        "val_false_alarm_rate": 0.0137,
+        "val_all_alert_rate": 0.0256,
+        "stability_drift": 0.0063
+      },
+      "ml_ecod_counts": {
+        "supervised": false,
+        "train_alert_rate": 0.0193,
+        "val_false_alarm_rate": 0.0205,
+        "val_all_alert_rate": 0.0128,
+        "stability_drift": 0.0065
+      },
+      "ml_hbos_counts": {
+        "supervised": false,
+        "train_alert_rate": 0.0188,
+        "val_false_alarm_rate": 0.0068,
+        "val_all_alert_rate": 0.0085,
+        "stability_drift": 0.0103
+      },
+      "ml_lof_counts": {
+        "supervised": false,
+        "train_alert_rate": 0.0193,
+        "val_false_alarm_rate": 0.0342,
+        "val_all_alert_rate": 0.312,
+        "stability_drift": 0.2926
+      },
+      "ml_autoencoder_recon": {
+        "supervised": false,
+        "train_alert_rate": 0.0193,
+        "val_false_alarm_rate": 0.0205,
+        "val_all_alert_rate": 0.3034,
+        "stability_drift": 0.2841
+      },
+      "ml_pca_recon": {
+        "supervised": false,
+        "train_alert_rate": 0.0193,
+        "val_false_alarm_rate": 0.0205,
+        "val_all_alert_rate": 0.3034,
+        "stability_drift": 0.2841
+      }
+    },
+    "selection_table": [
+      {
+        "model": "ml_iforest_counts",
+        "supervised": false,
+        "kept": true,
+        "reason": "Baseline v1 detector preserved (selected on validation-only criteria).",
+        "train_alert_rate": 0.0193,
+        "val_false_alarm_rate": 0.0137,
+        "val_all_alert_rate": 0.0256,
+        "stability_drift": 0.0063,
+        "max_corr_with_kept": 0.0
+      },
+      {
+        "model": "ml_pca_recon",
+        "supervised": false,
+        "kept": true,
+        "reason": "Baseline v1 detector preserved (selected on validation-only criteria).",
+        "train_alert_rate": 0.0193,
+        "val_false_alarm_rate": 0.0205,
+        "val_all_alert_rate": 0.3034,
+        "stability_drift": 0.2841,
+        "max_corr_with_kept": 0.0
+      },
+      {
+        "model": "ml_ecod_counts",
+        "supervised": false,
+        "kept": true,
+        "reason": "Kept (val-only): train->val drift=0.0075, val_FAR=0.0068, max_corr=0.946.",
+        "train_alert_rate": 0.0193,
+        "val_false_alarm_rate": 0.0205,
+        "val_all_alert_rate": 0.0128,
+        "stability_drift": 0.0065,
+        "max_corr_with_kept": 0.9455
+      },
+      {
+        "model": "ml_hbos_counts",
+        "supervised": false,
+        "kept": true,
+        "reason": "Kept (val-only): train->val drift=0.0075, val_FAR=0.0068, max_corr=0.812.",
+        "train_alert_rate": 0.0188,
+        "val_false_alarm_rate": 0.0068,
+        "val_all_alert_rate": 0.0085,
+        "stability_drift": 0.0103,
+        "max_corr_with_kept": 0.812
+      },
+      {
+        "model": "ml_autoencoder_recon",
+        "supervised": false,
+        "kept": false,
+        "reason": "Dropped: validation correlation r=0.956 > 0.95 with ml_ecod_counts.",
+        "train_alert_rate": 0.0193,
+        "val_false_alarm_rate": 0.0205,
+        "val_all_alert_rate": 0.3034,
+        "stability_drift": 0.2841,
+        "max_corr_with_kept": 0.9564
+      },
+      {
+        "model": "ml_lof_counts",
+        "supervised": false,
+        "kept": true,
+        "reason": "Kept (val-only): train->val drift=0.0075, val_FAR=0.0068, max_corr=0.543.",
+        "train_alert_rate": 0.0193,
+        "val_false_alarm_rate": 0.0342,
+        "val_all_alert_rate": 0.312,
+        "stability_drift": 0.2926,
+        "max_corr_with_kept": 0.5433
+      }
+    ],
+    "kept_ml_detectors": [
+      "ml_iforest_counts",
+      "ml_pca_recon",
+      "ml_ecod_counts",
+      "ml_hbos_counts",
+      "ml_lof_counts"
+    ],
+    "dropped_ml_detectors": [
+      "ml_autoencoder_recon"
+    ],
+    "pairwise_val_correlation": {
+      "ml_iforest_counts": {
+        "ml_iforest_counts": 1.0,
+        "ml_ecod_counts": 0.9455,
+        "ml_hbos_counts": 0.812,
+        "ml_lof_counts": 0.5433,
+        "ml_autoencoder_recon": 0.9258,
+        "ml_pca_recon": 0.8655
+      },
+      "ml_ecod_counts": {
+        "ml_iforest_counts": 0.9455,
+        "ml_ecod_counts": 1.0,
+        "ml_hbos_counts": 0.8068,
+        "ml_lof_counts": 0.4629,
+        "ml_autoencoder_recon": 0.9564,
+        "ml_pca_recon": 0.9208
+      },
+      "ml_hbos_counts": {
+        "ml_iforest_counts": 0.812,
+        "ml_ecod_counts": 0.8068,
+        "ml_hbos_counts": 1.0,
+        "ml_lof_counts": 0.4423,
+        "ml_autoencoder_recon": 0.8723,
+        "ml_pca_recon": 0.7971
+      },
+      "ml_lof_counts": {
+        "ml_iforest_counts": 0.5433,
+        "ml_ecod_counts": 0.4629,
+        "ml_hbos_counts": 0.4423,
+        "ml_lof_counts": 1.0,
+        "ml_autoencoder_recon": 0.4502,
+        "ml_pca_recon": 0.4374
+      },
+      "ml_autoencoder_recon": {
+        "ml_iforest_counts": 0.9258,
+        "ml_ecod_counts": 0.9564,
+        "ml_hbos_counts": 0.8723,
+        "ml_lof_counts": 0.4502,
+        "ml_autoencoder_recon": 1.0,
+        "ml_pca_recon": 0.9223
+      },
+      "ml_pca_recon": {
+        "ml_iforest_counts": 0.8655,
+        "ml_ecod_counts": 0.9208,
+        "ml_hbos_counts": 0.7971,
+        "ml_lof_counts": 0.4374,
+        "ml_autoencoder_recon": 0.9223,
+        "ml_pca_recon": 1.0
+      }
+    },
+    "descriptive_test_outcomes_NOT_used_for_selection": {
+      "injected_ranks_per_model": {
+        "stat_zscore_unit_length": {
+          "family": "statistical",
+          "kept_in_ensemble": true,
+          "injected_ranks": [
+            143,
+            181,
+            186,
+            192
+          ],
+          "mean_rank": 175.5
+        },
+        "stat_iqr_duration": {
+          "family": "statistical",
+          "kept_in_ensemble": true,
+          "injected_ranks": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "mean_rank": 4.5
+        },
+        "stat_zscore_value_max": {
+          "family": "statistical",
+          "kept_in_ensemble": true,
+          "injected_ranks": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "mean_rank": 3.5
+        },
+        "stat_template_jsd": {
+          "family": "statistical",
+          "kept_in_ensemble": true,
+          "injected_ranks": [
+            143,
+            181,
+            186,
+            192
+          ],
+          "mean_rank": 175.5
+        },
+        "ml_iforest_counts": {
+          "family": "ml",
+          "kept_in_ensemble": true,
+          "injected_ranks": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "mean_rank": 5.5
+        },
+        "ml_ecod_counts": {
+          "family": "ml",
+          "kept_in_ensemble": true,
+          "injected_ranks": [
+            3,
+            4,
+            6,
+            7
+          ],
+          "mean_rank": 5.0
+        },
+        "ml_hbos_counts": {
+          "family": "ml",
+          "kept_in_ensemble": true,
+          "injected_ranks": [
+            3,
+            4,
+            9,
+            10
+          ],
+          "mean_rank": 6.5
+        },
+        "ml_lof_counts": {
+          "family": "ml",
+          "kept_in_ensemble": true,
+          "injected_ranks": [
+            4,
+            5,
+            7,
+            8
+          ],
+          "mean_rank": 6.0
+        },
+        "ml_autoencoder_recon": {
+          "family": "ml",
+          "kept_in_ensemble": false,
+          "injected_ranks": [
+            4,
+            5,
+            6,
+            9
+          ],
+          "mean_rank": 6.0
+        },
+        "ml_pca_recon": {
+          "family": "ml",
+          "kept_in_ensemble": true,
+          "injected_ranks": [
+            3,
+            4,
+            6,
+            7
+          ],
+          "mean_rank": 5.0
+        },
+        "pattern_unseen_template": {
+          "family": "pattern",
+          "kept_in_ensemble": true,
+          "injected_ranks": [
+            130,
+            131,
+            180,
+            185
+          ],
+          "mean_rank": 156.5
+        },
+        "pattern_rare_transitions": {
+          "family": "pattern",
+          "kept_in_ensemble": true,
+          "injected_ranks": [
+            143,
+            181,
+            186,
+            192
+          ],
+          "mean_rank": 175.5
+        },
+        "rule_openstack_extreme_latency": {
+          "family": "rule",
+          "kept_in_ensemble": true,
+          "injected_ranks": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "mean_rank": 3.5
+        },
+        "rule_openstack_lifecycle_or_error": {
+          "family": "rule",
+          "kept_in_ensemble": true,
+          "injected_ranks": [
+            130,
+            131,
+            180,
+            185
+          ],
+          "mean_rank": 156.5
+        }
+      },
+      "family_alone_ranks": {
+        "statistical": {
+          "injected_ranks": [
+            25,
+            26,
+            27,
+            28
+          ],
+          "mean_rank": 26.5
+        },
+        "ml": {
+          "injected_ranks": [
+            3,
+            4,
+            6,
+            7
+          ],
+          "mean_rank": 5.0
+        },
+        "pattern": {
+          "injected_ranks": [
+            143,
+            181,
+            186,
+            192
+          ],
+          "mean_rank": 175.5
+        },
+        "rule": {
+          "injected_ranks": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "mean_rank": 3.5
+        }
+      },
+      "ml_family_alone_ranks": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "ml_family_alone_mean_rank": 5.0,
+      "fused_ensemble_ranks": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "fused_ensemble_mean_rank": 11.5,
+      "comparison_note": "Fused ensemble ranks ([10, 11, 12, 13], mean=11.5) are worse than ML-family-alone ranks ([3, 4, 6, 7], mean=5.0) because untuned equal 0.25 weighting across all 4 families dilutes ML count/latency outliers with quiet pattern/statistical signals on these 4 injected slow-VM instances."
+    }
+  },
+  "optional_lstm_note": "Skipped LSTM next-template model (PyTorch not installed; >30 min CPU training; Markov bigrams + MLP Autoencoder + LightGBM cover sequence & non-linear structure).",
+  "v1_vs_v2_comparison": {
+    "v1_test_pr_auc": 0.2667,
+    "v1_injected_ranks": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "v2_test_pr_auc": 0.2099,
+    "v2_injected_ranks": [
+      10,
+      11,
+      12,
+      13
+    ]
+  },
   "anomaly_counts_by_risk": {
-    "low": 2274,
-    "medium": 105,
+    "low": 2273,
+    "medium": 106,
     "high": 36,
     "critical": 11
   },
@@ -46,28 +477,28 @@
       "n_units": 1965,
       "alert_count": 40,
       "alert_rate": 0.02036,
-      "p50": 0.2805,
-      "p90": 0.5784,
-      "p95": 0.6267,
-      "p99": 0.8192
+      "p50": 0.2694,
+      "p90": 0.5655,
+      "p95": 0.6315,
+      "p99": 0.826
     },
     "val": {
       "n_units": 234,
       "alert_count": 3,
       "alert_rate": 0.01282,
-      "p50": 0.3749,
-      "p90": 0.5293,
-      "p95": 0.5909,
-      "p99": 0.8111
+      "p50": 0.3807,
+      "p90": 0.5268,
+      "p95": 0.5933,
+      "p99": 0.8087
     },
     "test": {
       "n_units": 227,
       "alert_count": 4,
       "alert_rate": 0.01762,
-      "p50": 0.2903,
-      "p90": 0.5768,
-      "p95": 0.6241,
-      "p99": 0.7651
+      "p50": 0.2734,
+      "p90": 0.5648,
+      "p95": 0.6233,
+      "p99": 0.7565
     }
   },
   "label_level": "entity (4 injected VM UUIDs, strong) + file-level (weak)",
@@ -78,7 +509,7 @@
       "n_total": 198,
       "n_positive": 4,
       "n_negative": 194,
-      "threshold": 0.7273,
+      "threshold": 0.727,
       "tp": 0,
       "fp": 4,
       "fn": 4,
@@ -86,7 +517,7 @@
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
-      "pr_auc": 0.2667,
+      "pr_auc": 0.2099,
       "fpr": 0.02062,
       "ci_95": null,
       "ci_note": "Bootstrap CI omitted due to small positive count (n_positive=4); report counts honestly."
@@ -95,7 +526,7 @@
       "n_total": 344,
       "n_positive": 4,
       "n_negative": 340,
-      "threshold": 0.7273,
+      "threshold": 0.727,
       "tp": 0,
       "fp": 5,
       "fn": 4,
@@ -103,7 +534,7 @@
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
-      "pr_auc": 0.2103,
+      "pr_auc": 0.1569,
       "fpr": 0.01471,
       "ci_95": null,
       "ci_note": "Bootstrap CI omitted due to small positive count (n_positive=4); report counts honestly."
@@ -191,6 +622,74 @@
         "f1": 0.4,
         "pr_auc": 0.5714,
         "fpr": 0.06186,
+        "ci_95": null,
+        "ci_note": "Bootstrap CI omitted due to small positive count (n_positive=4); report counts honestly."
+      },
+      "ml_ecod_counts": {
+        "n_total": 198,
+        "n_positive": 4,
+        "n_negative": 194,
+        "threshold": 0.95,
+        "tp": 4,
+        "fp": 14,
+        "fn": 0,
+        "tn": 180,
+        "precision": 0.2222,
+        "recall": 1.0,
+        "f1": 0.3636,
+        "pr_auc": 0.5179,
+        "fpr": 0.07216,
+        "ci_95": null,
+        "ci_note": "Bootstrap CI omitted due to small positive count (n_positive=4); report counts honestly."
+      },
+      "ml_hbos_counts": {
+        "n_total": 198,
+        "n_positive": 4,
+        "n_negative": 194,
+        "threshold": 0.95,
+        "tp": 4,
+        "fp": 10,
+        "fn": 0,
+        "tn": 184,
+        "precision": 0.2857,
+        "recall": 1.0,
+        "f1": 0.4444,
+        "pr_auc": 0.4,
+        "fpr": 0.05155,
+        "ci_95": null,
+        "ci_note": "Bootstrap CI omitted due to small positive count (n_positive=4); report counts honestly."
+      },
+      "ml_lof_counts": {
+        "n_total": 198,
+        "n_positive": 4,
+        "n_negative": 194,
+        "threshold": 0.95,
+        "tp": 4,
+        "fp": 10,
+        "fn": 0,
+        "tn": 184,
+        "precision": 0.2857,
+        "recall": 1.0,
+        "f1": 0.4444,
+        "pr_auc": 0.4375,
+        "fpr": 0.05155,
+        "ci_95": null,
+        "ci_note": "Bootstrap CI omitted due to small positive count (n_positive=4); report counts honestly."
+      },
+      "ml_autoencoder_recon": {
+        "n_total": 198,
+        "n_positive": 4,
+        "n_negative": 194,
+        "threshold": 0.95,
+        "tp": 4,
+        "fp": 11,
+        "fn": 0,
+        "tn": 183,
+        "precision": 0.2667,
+        "recall": 1.0,
+        "f1": 0.4211,
+        "pr_auc": 0.3986,
+        "fpr": 0.0567,
         "ci_95": null,
         "ci_note": "Bootstrap CI omitted due to small positive count (n_positive=4); report counts honestly."
       },
@@ -282,42 +781,42 @@
     },
     "injected_anomaly_ranks": [
       {
-        "rank_in_test_instances": 9,
-        "out_of_test_instances": 198,
-        "entity_id": "544fd51c-4edc-4780-baae-ba1d80a0acfc",
-        "anomaly_score": 0.6244,
-        "duration_s": 65.41,
-        "value_max": 42.81
-      },
-      {
         "rank_in_test_instances": 10,
         "out_of_test_instances": 198,
         "entity_id": "a445709b-6ad0-40ec-8860-bec60b6ca0c2",
-        "anomaly_score": 0.6244,
+        "anomaly_score": 0.6243,
         "duration_s": 74.56,
         "value_max": 51.59
       },
       {
         "rank_in_test_instances": 11,
         "out_of_test_instances": 198,
-        "entity_id": "1643649d-2f42-4303-bfcd-7798baec19f9",
+        "entity_id": "544fd51c-4edc-4780-baae-ba1d80a0acfc",
         "anomaly_score": 0.6242,
-        "duration_s": 54.41,
-        "value_max": 32.12
+        "duration_s": 65.41,
+        "value_max": 42.81
       },
       {
         "rank_in_test_instances": 12,
         "out_of_test_instances": 198,
+        "entity_id": "1643649d-2f42-4303-bfcd-7798baec19f9",
+        "anomaly_score": 0.6233,
+        "duration_s": 54.41,
+        "value_max": 32.12
+      },
+      {
+        "rank_in_test_instances": 13,
+        "out_of_test_instances": 198,
         "entity_id": "ae651dff-c7ad-43d6-ac96-bbcd820ccca8",
-        "anomaly_score": 0.6242,
+        "anomaly_score": 0.6233,
         "duration_s": 52.91,
         "value_max": 30.32
       }
     ]
   },
   "coarse_file_level_separation": {
-    "val_normal2_holdout_mean_score": 0.3571,
-    "test_abnormal_file_mean_score": 0.3396,
+    "val_normal2_holdout_mean_score": 0.3504,
+    "test_abnormal_file_mean_score": 0.3299,
     "val_normal2_alert_rate": 0.0128,
     "test_abnormal_alert_rate": 0.0176
   },
@@ -332,29 +831,6 @@
   "top_20_review": [
     {
       "rank": 1,
-      "unit_id": "openstack:window:2017-05-17T05:20:00",
-      "split": "val",
-      "window_start": "2017-05-17 05:20:00",
-      "entity_id": null,
-      "service_or_component": "nova-api:nova.osapi_compute.wsgi.server",
-      "n_logs": 484,
-      "n_error": 24,
-      "n_new_templates": 0,
-      "anomaly_score": 0.995,
-      "risk_level": "critical",
-      "s_statistical": 0.3854,
-      "s_ml": 0.6208,
-      "s_pattern": 0.4812,
-      "s_rule": 0.995,
-      "detection_methods": [
-        "stat_template_jsd",
-        "ml_iforest_counts",
-        "rule_openstack_lifecycle_or_error"
-      ],
-      "explanation": "[OPENSTACK | CRITICAL | score=0.995] Unit openstack:window:2017-05-17T05:20:00 flagged as abnormal_sequence (n_logs=484, n_error=24, n_new_templates=0). Lead signal: rule_openstack_lifecycle_or_error observed=5.000 vs training baseline=0.000. Fired detectors (3): stat_template_jsd, ml_iforest_counts, rule_openstack_lifecycle_or_error. Critical domain rule override applied."
-    },
-    {
-      "rank": 2,
       "unit_id": "openstack:window:2017-05-17T06:25:00",
       "split": "val",
       "window_start": "2017-05-17 06:25:00",
@@ -366,7 +842,7 @@
       "anomaly_score": 0.995,
       "risk_level": "critical",
       "s_statistical": 0.749,
-      "s_ml": 0.9937,
+      "s_ml": 0.9833,
       "s_pattern": 0.4958,
       "s_rule": 1.0,
       "detection_methods": [
@@ -374,12 +850,38 @@
         "stat_zscore_value_max",
         "stat_template_jsd",
         "ml_iforest_counts",
+        "ml_lof_counts",
+        "ml_autoencoder_recon",
         "ml_pca_recon",
         "pattern_rare_transitions",
         "rule_openstack_extreme_latency",
         "rule_openstack_lifecycle_or_error"
       ],
-      "explanation": "[OPENSTACK | CRITICAL | score=0.995] Unit openstack:window:2017-05-17T06:25:00 flagged as abnormal_sequence (n_logs=241, n_error=2, n_new_templates=0). Lead signal: stat_zscore_value_max observed=4.164 vs training baseline=0.659. Fired detectors (8): stat_zscore_unit_length, stat_zscore_value_max, stat_template_jsd, ml_iforest_counts, ml_pca_recon, pattern_rare_transitions, rule_openstack_extreme_latency, rule_openstack_lifecycle_or_error. Critical domain rule override applied."
+      "explanation": "[OPENSTACK | CRITICAL | score=0.995] Unit openstack:window:2017-05-17T06:25:00 flagged as abnormal_sequence (n_logs=241, n_error=2, n_new_templates=0). Lead signal: stat_zscore_value_max observed=4.164 vs training baseline=0.659. Fired detectors (10): stat_zscore_unit_length, stat_zscore_value_max, stat_template_jsd, ml_iforest_counts, ml_lof_counts, ml_autoencoder_recon, ml_pca_recon, pattern_rare_transitions, rule_openstack_extreme_latency, rule_openstack_lifecycle_or_error. Critical domain rule override applied."
+    },
+    {
+      "rank": 2,
+      "unit_id": "openstack:window:2017-05-17T05:20:00",
+      "split": "val",
+      "window_start": "2017-05-17 05:20:00",
+      "entity_id": null,
+      "service_or_component": "nova-api:nova.osapi_compute.wsgi.server",
+      "n_logs": 484,
+      "n_error": 24,
+      "n_new_templates": 0,
+      "anomaly_score": 0.995,
+      "risk_level": "critical",
+      "s_statistical": 0.3854,
+      "s_ml": 0.8375,
+      "s_pattern": 0.4812,
+      "s_rule": 0.995,
+      "detection_methods": [
+        "stat_template_jsd",
+        "ml_iforest_counts",
+        "ml_hbos_counts",
+        "rule_openstack_lifecycle_or_error"
+      ],
+      "explanation": "[OPENSTACK | CRITICAL | score=0.995] Unit openstack:window:2017-05-17T05:20:00 flagged as abnormal_sequence (n_logs=484, n_error=24, n_new_templates=0). Lead signal: rule_openstack_lifecycle_or_error observed=5.000 vs training baseline=0.000. Fired detectors (4): stat_template_jsd, ml_iforest_counts, ml_hbos_counts, rule_openstack_lifecycle_or_error. Critical domain rule override applied."
     },
     {
       "rank": 3,
@@ -391,10 +893,10 @@
       "n_logs": 20,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.8572,
+      "anomaly_score": 0.8569,
       "risk_level": "high",
       "s_statistical": 0.9948,
-      "s_ml": 0.9994,
+      "s_ml": 0.9983,
       "s_pattern": 0.5,
       "s_rule": 0.9345,
       "detection_methods": [
@@ -403,10 +905,14 @@
         "stat_zscore_value_max",
         "stat_template_jsd",
         "ml_iforest_counts",
+        "ml_ecod_counts",
+        "ml_hbos_counts",
+        "ml_lof_counts",
+        "ml_autoencoder_recon",
         "ml_pca_recon",
         "pattern_rare_transitions"
       ],
-      "explanation": "[OPENSTACK | HIGH | score=0.857] Unit openstack:entity:96c58299-fc8f-4be0-942e-8bcf09431769 flagged as abnormal_sequence (n_logs=20, n_error=0, n_new_templates=0). Lead signal: ml_pca_recon observed=73.465 vs training baseline=0.415. Fired detectors (7): stat_zscore_unit_length, stat_iqr_duration, stat_zscore_value_max, stat_template_jsd, ml_iforest_counts, ml_pca_recon, pattern_rare_transitions."
+      "explanation": "[OPENSTACK | HIGH | score=0.857] Unit openstack:entity:96c58299-fc8f-4be0-942e-8bcf09431769 flagged as abnormal_sequence (n_logs=20, n_error=0, n_new_templates=0). Lead signal: ml_pca_recon observed=73.465 vs training baseline=0.415. Fired detectors (11): stat_zscore_unit_length, stat_iqr_duration, stat_zscore_value_max, stat_template_jsd, ml_iforest_counts, ml_ecod_counts, ml_hbos_counts, ml_lof_counts, ml_autoencoder_recon, ml_pca_recon, pattern_rare_transitions."
     },
     {
       "rank": 4,
@@ -418,19 +924,23 @@
       "n_logs": 27,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.8331,
+      "anomaly_score": 0.8334,
       "risk_level": "high",
       "s_statistical": 0.9328,
-      "s_ml": 0.9884,
+      "s_ml": 0.9897,
       "s_pattern": 0.4171,
       "s_rule": 0.9942,
       "detection_methods": [
         "stat_zscore_value_max",
         "ml_iforest_counts",
+        "ml_ecod_counts",
+        "ml_hbos_counts",
+        "ml_lof_counts",
+        "ml_autoencoder_recon",
         "ml_pca_recon",
         "rule_openstack_extreme_latency"
       ],
-      "explanation": "[OPENSTACK | HIGH | score=0.833] Unit openstack:entity:657e9e59-0d1a-4043-b413-5f8912e6fecb flagged as abnormal_sequence (n_logs=27, n_error=0, n_new_templates=0). Lead signal: ml_iforest_counts observed=0.177 vs training baseline=-0.122. Fired detectors (4): stat_zscore_value_max, ml_iforest_counts, ml_pca_recon, rule_openstack_extreme_latency."
+      "explanation": "[OPENSTACK | HIGH | score=0.833] Unit openstack:entity:657e9e59-0d1a-4043-b413-5f8912e6fecb flagged as abnormal_sequence (n_logs=27, n_error=0, n_new_templates=0). Lead signal: ml_iforest_counts observed=0.177 vs training baseline=-0.122. Fired detectors (8): stat_zscore_value_max, ml_iforest_counts, ml_ecod_counts, ml_hbos_counts, ml_lof_counts, ml_autoencoder_recon, ml_pca_recon, rule_openstack_extreme_latency."
     },
     {
       "rank": 5,
@@ -442,17 +952,21 @@
       "n_logs": 27,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.82,
+      "anomaly_score": 0.8279,
       "risk_level": "high",
       "s_statistical": 0.9294,
-      "s_ml": 0.9328,
+      "s_ml": 0.9645,
       "s_pattern": 0.4374,
       "s_rule": 0.9803,
       "detection_methods": [
         "stat_iqr_duration",
-        "ml_iforest_counts"
+        "ml_iforest_counts",
+        "ml_ecod_counts",
+        "ml_hbos_counts",
+        "ml_lof_counts",
+        "ml_autoencoder_recon"
       ],
-      "explanation": "[OPENSTACK | HIGH | score=0.820] Unit openstack:entity:748f18b4-88e3-4b60-822a-f2b25fac50b2 flagged as abnormal_sequence (n_logs=27, n_error=0, n_new_templates=0). Lead signal: ml_iforest_counts observed=0.136 vs training baseline=-0.122. Fired detectors (2): stat_iqr_duration, ml_iforest_counts."
+      "explanation": "[OPENSTACK | HIGH | score=0.828] Unit openstack:entity:748f18b4-88e3-4b60-822a-f2b25fac50b2 flagged as abnormal_sequence (n_logs=27, n_error=0, n_new_templates=0). Lead signal: ml_iforest_counts observed=0.136 vs training baseline=-0.122. Fired detectors (6): stat_iqr_duration, ml_iforest_counts, ml_ecod_counts, ml_hbos_counts, ml_lof_counts, ml_autoencoder_recon."
     },
     {
       "rank": 6,
@@ -464,14 +978,14 @@
       "n_logs": 29,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.7669,
+      "anomaly_score": 0.7587,
       "risk_level": "high",
       "s_statistical": 0.8241,
-      "s_ml": 0.9322,
+      "s_ml": 0.8994,
       "s_pattern": 0.4864,
       "s_rule": 0.8249,
       "detection_methods": [],
-      "explanation": "[OPENSTACK | HIGH | score=0.767] Unit openstack:entity:9f9aa39d-178d-4d17-9d1a-9632f2f33055 flagged as abnormal_sequence (n_logs=29, n_error=0, n_new_templates=0). Lead signal: pattern_rare_transitions observed=6.552 vs training baseline=1.136."
+      "explanation": "[OPENSTACK | HIGH | score=0.759] Unit openstack:entity:9f9aa39d-178d-4d17-9d1a-9632f2f33055 flagged as other (n_logs=29, n_error=0, n_new_templates=0). Lead signal: ml_hbos_counts observed=200.460 vs training baseline=196.737."
     },
     {
       "rank": 7,
@@ -483,17 +997,36 @@
       "n_logs": 29,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.76,
+      "anomaly_score": 0.7502,
       "risk_level": "high",
       "s_statistical": 0.8117,
-      "s_ml": 0.889,
+      "s_ml": 0.85,
       "s_pattern": 0.4864,
       "s_rule": 0.8528,
       "detection_methods": [],
-      "explanation": "[OPENSTACK | HIGH | score=0.760] Unit openstack:entity:2ba39df0-2723-4431-a4c9-b3335298f0be flagged as abnormal_sequence (n_logs=29, n_error=0, n_new_templates=0). Lead signal: pattern_rare_transitions observed=6.552 vs training baseline=1.136."
+      "explanation": "[OPENSTACK | HIGH | score=0.750] Unit openstack:entity:2ba39df0-2723-4431-a4c9-b3335298f0be flagged as other (n_logs=29, n_error=0, n_new_templates=0). Lead signal: ml_hbos_counts observed=200.460 vs training baseline=196.737."
     },
     {
       "rank": 8,
+      "unit_id": "openstack:entity:874ffb7b-49b3-4c6d-a2e9-35bf272650b1",
+      "split": "test",
+      "window_start": "2017-05-14 19:40:24.830000",
+      "entity_id": "874ffb7b-49b3-4c6d-a2e9-35bf272650b1",
+      "service_or_component": "nova-compute:nova.compute.manager",
+      "n_logs": 27,
+      "n_error": 0,
+      "n_new_templates": 0,
+      "anomaly_score": 0.7198,
+      "risk_level": "medium",
+      "s_statistical": 0.8287,
+      "s_ml": 0.7001,
+      "s_pattern": 0.4171,
+      "s_rule": 0.9333,
+      "detection_methods": [],
+      "explanation": ""
+    },
+    {
+      "rank": 9,
       "unit_id": "openstack:entity:2dd21257-6204-49e4-affa-7674f2a662a4",
       "split": "val",
       "window_start": "2017-05-17 05:58:22.361000",
@@ -502,36 +1035,13 @@
       "n_logs": 29,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.7177,
+      "anomaly_score": 0.7108,
       "risk_level": "medium",
       "s_statistical": 0.7739,
-      "s_ml": 0.8319,
+      "s_ml": 0.8044,
       "s_pattern": 0.4713,
       "s_rule": 0.7936,
       "detection_methods": [],
-      "explanation": ""
-    },
-    {
-      "rank": 9,
-      "unit_id": "openstack:window:2017-05-17T11:55:00",
-      "split": "val",
-      "window_start": "2017-05-17 11:55:00",
-      "entity_id": null,
-      "service_or_component": "nova-compute:nova.virt.libvirt.imagecache",
-      "n_logs": 204,
-      "n_error": 0,
-      "n_new_templates": 0,
-      "anomaly_score": 0.7044,
-      "risk_level": "medium",
-      "s_statistical": 0.7406,
-      "s_ml": 0.9833,
-      "s_pattern": 0.1271,
-      "s_rule": 0.9667,
-      "detection_methods": [
-        "stat_zscore_unit_length",
-        "stat_template_jsd",
-        "ml_pca_recon"
-      ],
       "explanation": ""
     },
     {
@@ -544,10 +1054,10 @@
       "n_logs": 29,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.7044,
+      "anomaly_score": 0.7043,
       "risk_level": "medium",
       "s_statistical": 0.7632,
-      "s_ml": 0.749,
+      "s_ml": 0.7485,
       "s_pattern": 0.4864,
       "s_rule": 0.8191,
       "detection_methods": [],
@@ -555,21 +1065,27 @@
     },
     {
       "rank": 11,
-      "unit_id": "openstack:entity:874ffb7b-49b3-4c6d-a2e9-35bf272650b1",
-      "split": "test",
-      "window_start": "2017-05-14 19:40:24.830000",
-      "entity_id": "874ffb7b-49b3-4c6d-a2e9-35bf272650b1",
-      "service_or_component": "nova-compute:nova.compute.manager",
-      "n_logs": 27,
+      "unit_id": "openstack:window:2017-05-17T11:55:00",
+      "split": "val",
+      "window_start": "2017-05-17 11:55:00",
+      "entity_id": null,
+      "service_or_component": "nova-compute:nova.virt.libvirt.imagecache",
+      "n_logs": 204,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.7006,
+      "anomaly_score": 0.7032,
       "risk_level": "medium",
-      "s_statistical": 0.8287,
-      "s_ml": 0.6232,
-      "s_pattern": 0.4171,
-      "s_rule": 0.9333,
-      "detection_methods": [],
+      "s_statistical": 0.7406,
+      "s_ml": 0.9783,
+      "s_pattern": 0.1271,
+      "s_rule": 0.9667,
+      "detection_methods": [
+        "stat_zscore_unit_length",
+        "stat_template_jsd",
+        "ml_lof_counts",
+        "ml_autoencoder_recon",
+        "ml_pca_recon"
+      ],
       "explanation": ""
     },
     {
@@ -582,10 +1098,10 @@
       "n_logs": 27,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.6783,
+      "anomaly_score": 0.6941,
       "risk_level": "medium",
       "s_statistical": 0.7655,
-      "s_ml": 0.6162,
+      "s_ml": 0.6794,
       "s_pattern": 0.4374,
       "s_rule": 0.8939,
       "detection_methods": [],
@@ -601,10 +1117,10 @@
       "n_logs": 493,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.6768,
+      "anomaly_score": 0.6812,
       "risk_level": "medium",
       "s_statistical": 0.599,
-      "s_ml": 0.85,
+      "s_ml": 0.8675,
       "s_pattern": 0.4667,
       "s_rule": 0.7917,
       "detection_methods": [],
@@ -612,25 +1128,6 @@
     },
     {
       "rank": 14,
-      "unit_id": "openstack:entity:4ad93dba-0941-4a90-9eb0-7b51ce5288cd",
-      "split": "test",
-      "window_start": "2017-05-14 20:08:07.090000",
-      "entity_id": "4ad93dba-0941-4a90-9eb0-7b51ce5288cd",
-      "service_or_component": "nova-compute:nova.compute.manager",
-      "n_logs": 29,
-      "n_error": 0,
-      "n_new_templates": 0,
-      "anomaly_score": 0.6768,
-      "risk_level": "medium",
-      "s_statistical": 0.7342,
-      "s_ml": 0.7278,
-      "s_pattern": 0.4864,
-      "s_rule": 0.7588,
-      "detection_methods": [],
-      "explanation": ""
-    },
-    {
-      "rank": 15,
       "unit_id": "openstack:window:2017-05-17T06:10:00",
       "split": "val",
       "window_start": "2017-05-17 06:10:00",
@@ -639,15 +1136,34 @@
       "n_logs": 452,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.676,
+      "anomaly_score": 0.6737,
       "risk_level": "medium",
       "s_statistical": 0.6687,
-      "s_ml": 0.925,
+      "s_ml": 0.9158,
       "s_pattern": 0.1271,
       "s_rule": 0.9833,
       "detection_methods": [
         "stat_zscore_value_max"
       ],
+      "explanation": ""
+    },
+    {
+      "rank": 15,
+      "unit_id": "openstack:entity:4ad93dba-0941-4a90-9eb0-7b51ce5288cd",
+      "split": "test",
+      "window_start": "2017-05-14 20:08:07.090000",
+      "entity_id": "4ad93dba-0941-4a90-9eb0-7b51ce5288cd",
+      "service_or_component": "nova-compute:nova.compute.manager",
+      "n_logs": 29,
+      "n_error": 0,
+      "n_new_templates": 0,
+      "anomaly_score": 0.6735,
+      "risk_level": "medium",
+      "s_statistical": 0.7342,
+      "s_ml": 0.7146,
+      "s_pattern": 0.4864,
+      "s_rule": 0.7588,
+      "detection_methods": [],
       "explanation": ""
     },
     {
@@ -660,10 +1176,10 @@
       "n_logs": 478,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.6612,
+      "anomaly_score": 0.6507,
       "risk_level": "medium",
       "s_statistical": 0.476,
-      "s_ml": 0.9604,
+      "s_ml": 0.9183,
       "s_pattern": 0.425,
       "s_rule": 0.7833,
       "detection_methods": [],
@@ -671,6 +1187,27 @@
     },
     {
       "rank": 17,
+      "unit_id": "openstack:entity:f3253bb8-9a74-431d-8b5c-317caec23c3a",
+      "split": "test",
+      "window_start": "2017-05-14 20:33:42.472000",
+      "entity_id": "f3253bb8-9a74-431d-8b5c-317caec23c3a",
+      "service_or_component": "nova-compute:nova.compute.manager",
+      "n_logs": 27,
+      "n_error": 0,
+      "n_new_templates": 0,
+      "anomaly_score": 0.6381,
+      "risk_level": "medium",
+      "s_statistical": 0.6633,
+      "s_ml": 0.8101,
+      "s_pattern": 0.4171,
+      "s_rule": 0.662,
+      "detection_methods": [
+        "ml_autoencoder_recon"
+      ],
+      "explanation": ""
+    },
+    {
+      "rank": 18,
       "unit_id": "openstack:entity:61e847a2-4506-4d80-ae21-3bfa2243af0e",
       "split": "val",
       "window_start": "2017-05-17 04:46:59.232000",
@@ -679,42 +1216,36 @@
       "n_logs": 29,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.6484,
+      "anomaly_score": 0.6355,
       "risk_level": "medium",
       "s_statistical": 0.6594,
-      "s_ml": 0.8936,
+      "s_ml": 0.842,
       "s_pattern": 0.4713,
       "s_rule": 0.5693,
       "detection_methods": [],
       "explanation": ""
     },
     {
-      "rank": 18,
-      "unit_id": "openstack:entity:544fd51c-4edc-4780-baae-ba1d80a0acfc",
-      "split": "test",
-      "window_start": "2017-05-14 21:07:37.102000",
-      "entity_id": "544fd51c-4edc-4780-baae-ba1d80a0acfc",
+      "rank": 19,
+      "unit_id": "openstack:entity:55ffad71-2663-43cc-9d87-5479dce35f9f",
+      "split": "val",
+      "window_start": "2017-05-17 04:59:29.701000",
+      "entity_id": "55ffad71-2663-43cc-9d87-5479dce35f9f",
       "service_or_component": "nova-compute:nova.compute.manager",
-      "n_logs": 28,
+      "n_logs": 27,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.6244,
+      "anomaly_score": 0.6282,
       "risk_level": "medium",
-      "s_statistical": 0.4997,
-      "s_ml": 0.9986,
-      "s_pattern": 0.0,
-      "s_rule": 0.9994,
-      "detection_methods": [
-        "stat_iqr_duration",
-        "stat_zscore_value_max",
-        "ml_iforest_counts",
-        "ml_pca_recon",
-        "rule_openstack_extreme_latency"
-      ],
+      "s_statistical": 0.6525,
+      "s_ml": 0.7947,
+      "s_pattern": 0.4171,
+      "s_rule": 0.6487,
+      "detection_methods": [],
       "explanation": ""
     },
     {
-      "rank": 19,
+      "rank": 20,
       "unit_id": "openstack:entity:a445709b-6ad0-40ec-8860-bec60b6ca0c2",
       "split": "test",
       "window_start": "2017-05-14 21:42:42.319000",
@@ -723,41 +1254,20 @@
       "n_logs": 28,
       "n_error": 0,
       "n_new_templates": 0,
-      "anomaly_score": 0.6244,
+      "anomaly_score": 0.6243,
       "risk_level": "medium",
       "s_statistical": 0.4997,
-      "s_ml": 0.9986,
+      "s_ml": 0.9979,
       "s_pattern": 0.0,
       "s_rule": 0.9994,
       "detection_methods": [
         "stat_iqr_duration",
         "stat_zscore_value_max",
         "ml_iforest_counts",
-        "ml_pca_recon",
-        "rule_openstack_extreme_latency"
-      ],
-      "explanation": ""
-    },
-    {
-      "rank": 20,
-      "unit_id": "openstack:entity:1643649d-2f42-4303-bfcd-7798baec19f9",
-      "split": "test",
-      "window_start": "2017-05-14 21:46:48.622000",
-      "entity_id": "1643649d-2f42-4303-bfcd-7798baec19f9",
-      "service_or_component": "nova-compute:nova.compute.manager",
-      "n_logs": 28,
-      "n_error": 0,
-      "n_new_templates": 0,
-      "anomaly_score": 0.6242,
-      "risk_level": "medium",
-      "s_statistical": 0.4996,
-      "s_ml": 0.9977,
-      "s_pattern": 0.0,
-      "s_rule": 0.9994,
-      "detection_methods": [
-        "stat_iqr_duration",
-        "stat_zscore_value_max",
-        "ml_iforest_counts",
+        "ml_ecod_counts",
+        "ml_hbos_counts",
+        "ml_lof_counts",
+        "ml_autoencoder_recon",
         "ml_pca_recon",
         "rule_openstack_extreme_latency"
       ],

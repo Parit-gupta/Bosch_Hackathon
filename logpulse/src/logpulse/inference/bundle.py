@@ -18,17 +18,33 @@ import joblib
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
+from pyod.models.ecod import ECOD
+from pyod.models.hbos import HBOS
 from scipy.sparse import csr_matrix
+from sklearn.covariance import EmpiricalCovariance, MinCovDet
 from sklearn.decomposition import PCA
 from sklearn.ensemble import IsolationForest
+from sklearn.neighbors import LocalOutlierFactor
+from sklearn.neural_network import MLPRegressor
 from sklearn.preprocessing import StandardScaler
 
 from logpulse.adapters.registry import get_adapter
 from logpulse.common.io import PROCESSED_DIR, RAW_DIR, load_config
 from logpulse.common.logging import get_logger
+from logpulse.detectors.ml import (
+    _deterministic_subsample,
+    _train_supervised_hdfs_lgbm,
+    build_hdfs_supervised_features,
+    build_ml_features,
+)
 from logpulse.detectors.pattern import END_TOKEN, START_TOKEN, _iter_entity_streams
 from logpulse.evidence.explanations import classify_anomaly_category, generate_explanation
-from logpulse.fusion.fuse import FAMILIES
+from logpulse.fusion.fuse import (
+    FAMILIES,
+    aggregate_family_scores,
+    fit_hdfs_stacking_on_validation,
+    predict_with_stacking,
+)
 from logpulse.parsing.template_miner import DatasetTemplateMiner
 from logpulse.units.build_units import _UnitAcc, _floor_timestamp, _parse_window_seconds
 
@@ -252,25 +268,25 @@ def build_inference_bundle(dataset_name: str, processed_root: Path = PROCESSED_D
             "idf": idf_vec,
         }
 
-    # 4. ML models per unit_type (StandardScaler + IsolationForest + optional PCA)
-    X_log = np.log1p(X_counts.toarray().astype(np.float64))
-    if dataset_name == "openstack":
-        dur = np.nan_to_num(ew_df["duration_s"].to_numpy(dtype=np.float64), nan=0.0)
-        vmean = np.nan_to_num(ew_df["value_mean"].to_numpy(dtype=np.float64), nan=0.0)
-        vmax = np.nan_to_num(ew_df["value_max"].to_numpy(dtype=np.float64), nan=0.0)
-        nlogs = ew_df["n_logs"].to_numpy(dtype=np.float64)
-        X_ml = np.hstack([X_log, np.column_stack([np.log1p(np.maximum(dur, 0.0)), vmean, vmax, np.log1p(nlogs)])])
-    else:
-        X_ml = X_log
+    # 4. ML models per unit_type (v1 + kept v2 models)
+    X_ml = build_ml_features(dataset_name, ew_df, X_counts)
+    kept_ml = set(
+        ev_rep.get("ml_ablation_and_selection", {}).get(
+            "kept_ml_detectors", ["ml_iforest_counts", "ml_pca_recon"]
+        )
+    )
+    max_sub = int(cfg.get("ml", {}).get("subsample_max_rows", 50_000))
 
     ml_models: dict[str, dict[str, Any]] = {}
-    run_pca = dataset_name in ("hdfs", "openstack")
+    run_pca = dataset_name in ("hdfs", "openstack") and "ml_pca_recon" in kept_ml
     for ut in np.unique(unit_types):
         m = (unit_types == ut) & fit_mask
         if int(m.sum()) < 10:
             continue
         scaler = StandardScaler()
         X_fit = scaler.fit_transform(X_ml[m])
+        X_fit_sub = _deterministic_subsample(X_fit, max_sub, seed)
+
         iso = IsolationForest(
             n_estimators=150,
             max_samples=min(2048 if dataset_name == "hdfs" else 512, int(m.sum())),
@@ -280,6 +296,7 @@ def build_inference_bundle(dataset_name: str, processed_root: Path = PROCESSED_D
         )
         iso.fit(X_fit)
         if_med = float(np.median(-iso.decision_function(X_fit)))
+
         pca = None
         pca_med = 0.0
         if run_pca and X_fit.shape[1] >= 3:
@@ -290,7 +307,116 @@ def build_inference_bundle(dataset_name: str, processed_root: Path = PROCESSED_D
                 pca.fit(X_fit)
             X_proj = pca.inverse_transform(pca.transform(X_fit))
             pca_med = float(np.median(np.linalg.norm(X_fit - X_proj, axis=1)))
-        ml_models[str(ut)] = {"scaler": scaler, "iforest": iso, "if_med": if_med, "pca": pca, "pca_med": pca_med}
+
+        ecod_m, ecod_med = None, 0.0
+        if "ml_ecod_counts" in kept_ml:
+            ecod_m = ECOD(n_jobs=-1)
+            ecod_m.fit(X_fit_sub)
+            ecod_med = float(np.median(np.nan_to_num(ecod_m.decision_function(X_fit_sub), nan=0.0)))
+
+        hbos_m, hbos_med = None, 0.0
+        if "ml_hbos_counts" in kept_ml:
+            hbos_m = HBOS(n_bins=10, tol=0.5)
+            hbos_m.fit(X_fit_sub)
+            hbos_med = float(np.median(np.nan_to_num(hbos_m.decision_function(X_fit_sub), nan=0.0)))
+
+        lof_m, lof_med = None, 0.0
+        if "ml_lof_counts" in kept_ml:
+            k_nn = min(20, max(2, len(X_fit_sub) - 1))
+            lof_m = LocalOutlierFactor(n_neighbors=k_nn, novelty=True, n_jobs=-1)
+            lof_m.fit(X_fit_sub)
+            lof_med = float(np.median(-lof_m.decision_function(X_fit_sub)))
+
+        ae_m, ae_med = None, 0.0
+        if "ml_autoencoder_recon" in kept_ml:
+            d_in = X_fit_sub.shape[1]
+            bneck = max(2, min(8, d_in // 4))
+            h1 = max(bneck + 2, min(32, d_in // 2))
+            ae_m = MLPRegressor(
+                hidden_layer_sizes=(h1, bneck, h1),
+                activation="relu",
+                max_iter=80,
+                early_stopping=True,
+                n_iter_no_change=6,
+                random_state=seed,
+            )
+            ae_m.fit(X_fit_sub, X_fit_sub)
+            ae_med = float(np.median(np.mean((X_fit_sub - ae_m.predict(X_fit_sub)) ** 2, axis=1)))
+
+        mcd_pca, mcd_m, mcd_med = None, None, 0.0
+        if "ml_mahalanobis_mcd" in kept_ml and X_fit_sub.shape[1] >= 3:
+            n_pca_mcd = min(8, max(2, X_fit_sub.shape[1] - 1), len(X_fit_sub) - 2)
+            mcd_pca = PCA(n_components=n_pca_mcd, random_state=seed)
+            Z_fit = mcd_pca.fit_transform(X_fit_sub)
+            try:
+                mcd_m = MinCovDet(support_fraction=0.90, random_state=seed).fit(Z_fit)
+            except Exception:
+                mcd_m = EmpiricalCovariance().fit(Z_fit)
+            mcd_med = float(np.median(mcd_m.mahalanobis(Z_fit)))
+
+        ml_models[str(ut)] = {
+            "scaler": scaler,
+            "iforest": iso,
+            "if_med": if_med,
+            "pca": pca,
+            "pca_med": pca_med,
+            "ecod": ecod_m,
+            "ecod_med": ecod_med,
+            "hbos": hbos_m,
+            "hbos_med": hbos_med,
+            "lof": lof_m,
+            "lof_med": lof_med,
+            "autoencoder": ae_m,
+            "ae_med": ae_med,
+            "mcd_pca": mcd_pca,
+            "mcd": mcd_m,
+            "mcd_med": mcd_med,
+        }
+
+    # Optional HDFS supervised LightGBM model (if kept by validation ablation)
+    lgbm_bundle: dict[str, Any] | None = None
+    if dataset_name == "hdfs" and "ml_lgbm_supervised" in kept_ml:
+        probs_all, base_arr, lgb_meta = _train_supervised_hdfs_lgbm(
+            ew_df, X_counts, tid_to_col=tid_to_col, cfg=cfg, processed_root=processed_root
+        )
+        lgbm_bundle = {
+            "model": lgb_meta["model_obj"],
+            "baseline": float(base_arr[0]),
+            "supervised": True,
+            "feature_names": lgb_meta["feature_names"],
+        }
+
+    # Optional HW/EWMA baseline params for Apache/Linux
+    hw_meta = ev_rep.get("ml_detector_metadata", {}).get("ml_hw_ewma_residual") if "ml_hw_ewma_residual" in kept_ml else None
+
+    # Optional HDFS stacking model (refitted cleanly on validation family scores from detector_scores)
+    stack_meta: dict[str, Any] | None = None
+    if dataset_name == "hdfs" and "logistic_regression" in str(ev_rep.get("fusion_mode", "")):
+        det_df_full = pq.read_table(
+            ds_dir / "detector_scores.parquet",
+            columns=["unit_id", "detector_name", "detector_family", "calibrated_score", "fired"],
+        ).to_pandas()
+        uid_order = ew_df["unit_id"].astype(str).tolist()
+        non_ml_names = {n for n, m in det_df_full[["detector_name", "detector_family"]].drop_duplicates().itertuples(index=False) if m != "ml"}
+        inc = non_ml_names | kept_ml
+        cal_list = []
+        for dn, grp in det_df_full.groupby("detector_name"):
+            if str(dn) not in inc:
+                continue
+            g = grp.set_index("unit_id").reindex(uid_order)
+            cal_list.append({
+                "detector_name": str(dn),
+                "detector_family": str(grp["detector_family"].iloc[0]),
+                "calibrated_score": g["calibrated_score"].to_numpy(dtype=np.float32),
+                "fired": g["fired"].fillna(False).to_numpy(dtype=bool),
+                "is_critical_override": str(dn) == "rule_hdfs_exception_templates",
+            })
+        fam_s, crit_ov, _ = aggregate_family_scores(cal_list, len(ew_df), included_detectors=inc)
+        val_mask = ew_df["split"].astype(str).to_numpy() == "val"
+        ent_lbls = lbl_df[lbl_df["label_level"].astype(str) == "entity"]
+        gt_map = dict(zip(ent_lbls["unit_key"].astype(str), ent_lbls["label"].astype(int)))
+        y_all = np.array([gt_map.get(str(e), -1) for e in ew_df["entity_id"]], dtype=np.int8)
+        stack_meta, _, _ = fit_hdfs_stacking_on_validation(fam_s, crit_ov, val_mask, y_all[val_mask], seed=seed)
 
     # 5. Pattern transition model (for entity datasets)
     bigram_model = None
@@ -344,6 +470,10 @@ def build_inference_bundle(dataset_name: str, processed_root: Path = PROCESSED_D
         "n_cols": n_cols,
         "stat_baselines": stat_baselines,
         "ml_models": ml_models,
+        "kept_ml_detectors": sorted(kept_ml),
+        "lgbm_bundle": lgbm_bundle,
+        "hw_meta": hw_meta,
+        "stack_meta": stack_meta,
         "bigram_model": bigram_model,
         "rule_cols": rule_cols,
         "rule_params": rule_params,
@@ -531,8 +661,9 @@ def score_raw_lines(
         jsd = _jsd_single(vec, sb["p_base"])
         _add("stat_template_jsd", "statistical", jsd, jsd, 0.0)
 
-        # 2. ML
+        # 2. ML (only run kept ML models so family score matches v2 fusion)
         ml_m = bundle["ml_models"].get(ut)
+        kept_ml_set = set(bundle.get("kept_ml_detectors", ["ml_iforest_counts", "ml_pca_recon"]))
         if ml_m is not None:
             x_log = np.log1p(vec).reshape(1, -1)
             if dataset_name == "openstack":
@@ -541,12 +672,50 @@ def score_raw_lines(
             else:
                 x_feat = x_log
             x_sc = ml_m["scaler"].transform(x_feat)
-            if_raw = float(-ml_m["iforest"].decision_function(x_sc)[0])
-            _add("ml_iforest_counts", "ml", if_raw, if_raw, ml_m["if_med"])
-            if ml_m["pca"] is not None:
+
+            if "ml_iforest_counts" in kept_ml_set:
+                if_raw = float(-ml_m["iforest"].decision_function(x_sc)[0])
+                _add("ml_iforest_counts", "ml", if_raw, if_raw, ml_m["if_med"])
+            if "ml_pca_recon" in kept_ml_set and ml_m.get("pca") is not None:
                 x_proj = ml_m["pca"].inverse_transform(ml_m["pca"].transform(x_sc))
                 pca_raw = float(np.linalg.norm(x_sc - x_proj))
                 _add("ml_pca_recon", "ml", pca_raw, pca_raw, ml_m["pca_med"])
+            if "ml_ecod_counts" in kept_ml_set and ml_m.get("ecod") is not None:
+                ecod_raw = float(np.nan_to_num(ml_m["ecod"].decision_function(x_sc)[0], nan=0.0))
+                _add("ml_ecod_counts", "ml", ecod_raw, ecod_raw, ml_m.get("ecod_med", 0.0))
+            if "ml_hbos_counts" in kept_ml_set and ml_m.get("hbos") is not None:
+                hbos_raw = float(np.nan_to_num(ml_m["hbos"].decision_function(x_sc)[0], nan=0.0))
+                _add("ml_hbos_counts", "ml", hbos_raw, hbos_raw, ml_m.get("hbos_med", 0.0))
+            if "ml_lof_counts" in kept_ml_set and ml_m.get("lof") is not None:
+                lof_raw = float(-ml_m["lof"].decision_function(x_sc)[0])
+                _add("ml_lof_counts", "ml", lof_raw, lof_raw, ml_m.get("lof_med", 0.0))
+            if "ml_autoencoder_recon" in kept_ml_set and ml_m.get("autoencoder") is not None:
+                ae_pred = ml_m["autoencoder"].predict(x_sc)
+                ae_raw = float(np.mean((x_sc - ae_pred) ** 2))
+                _add("ml_autoencoder_recon", "ml", ae_raw, ae_raw, ml_m.get("ae_med", 0.0))
+            if "ml_mahalanobis_mcd" in kept_ml_set and ml_m.get("mcd") is not None and ml_m.get("mcd_pca") is not None:
+                z_sc = ml_m["mcd_pca"].transform(x_sc)
+                mcd_raw = float(ml_m["mcd"].mahalanobis(z_sc)[0])
+                _add("ml_mahalanobis_mcd", "ml", mcd_raw, mcd_raw, ml_m.get("mcd_med", 0.0))
+
+        if "ml_hw_ewma_residual" in kept_ml_set and bundle.get("hw_meta") is not None:
+            hw = bundle["hw_meta"]
+            vs = hw["volume_state"]
+            v_res = abs(n_logs - float(vs["final_level"])) / max(float(vs["resid_scale"]), 1e-6)
+            if dataset_name == "apache" and "error_state" in hw:
+                es = hw["error_state"]
+                er = n_err / max(n_logs, 1.0)
+                e_res = abs(er - float(es["final_level"])) / max(float(es["resid_scale"]), 1e-6)
+                hw_raw = max(v_res, e_res)
+            else:
+                hw_raw = v_res
+            _add("ml_hw_ewma_residual", "ml", hw_raw, hw_raw, 0.0)
+
+        if "ml_lgbm_supervised" in kept_ml_set and bundle.get("lgbm_bundle") is not None:
+            lb = bundle["lgbm_bundle"]
+            x_sup = np.hstack([np.log1p(vec).reshape(1, -1), np.array([[math.log1p(n_logs), math.log1p(max(dur, 0.0))]])])
+            lgb_raw = float(lb["model"].predict_proba(x_sup)[0, 1])
+            _add("ml_lgbm_supervised", "ml", lgb_raw, lgb_raw, lb["baseline"])
 
         # 3. Pattern
         _add("pattern_unseen_template", "pattern", float(n_new), float(n_new), 0.0)
@@ -631,17 +800,22 @@ def score_raw_lines(
             else:
                 fam_scores[f] = float(np.mean(vals))
 
-        num = 0.0
-        den = 0.0
-        for f in FAMILIES:
-            s = fam_scores[f]
-            w = float(weights.get(f, 0.0))
-            if s is not None and w > 0:
-                num += w * s
-                den += w
-        s_domain = (num / den) if den > 0 else 0.0
-        final_score = max(s_domain, 0.995) if crit_override else s_domain
-        final_score = float(np.clip(final_score, 0.0, 1.0))
+        stack_m = bundle.get("stack_meta")
+        if stack_m is not None:
+            fam_arrs = {k: (np.array([v], dtype=np.float32) if v is not None else None) for k, v in fam_scores.items()}
+            final_score = float(predict_with_stacking(fam_arrs, stack_m, np.array([crit_override], dtype=bool), 1)[0])
+        else:
+            num = 0.0
+            den = 0.0
+            for f in FAMILIES:
+                s = fam_scores[f]
+                w = float(weights.get(f, 0.0))
+                if s is not None and w > 0:
+                    num += w * s
+                    den += w
+            s_domain = (num / den) if den > 0 else 0.0
+            final_score = max(s_domain, 0.995) if crit_override else s_domain
+            final_score = float(np.clip(final_score, 0.0, 1.0))
 
         if crit_override or final_score >= rcuts["critical"]:
             risk = "critical"

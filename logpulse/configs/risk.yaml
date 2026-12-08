@@ -1,0 +1,35 @@
+# Day 2 Risk Scoring & RCA Configuration
+# Weights sum strictly to 100.0 (not tuned on HDFS test split).
+
+rca:
+  default_window_minutes:
+    hdfs: 15
+    openstack: 15
+    apache: 120
+    linux: 120
+  max_candidates: 40
+
+risk_weights:
+  anomaly_score:
+    weight: 35.0
+    justification: "Primary calibrated ensemble severity [0..1] from Day 1 detectors."
+  persistence:
+    weight: 15.0
+    justification: "Sustained anomalies across consecutive windows/events indicate ongoing degradation rather than transient jitter."
+  trend:
+    weight: 10.0
+    justification: "Positive rolling-score slope flags escalating risk."
+  recurrence:
+    weight: 10.0
+    justification: "Repeated occurrences of the same anomaly category/pattern earlier in the same dataset indicate chronic instability."
+  critical_rule:
+    weight: 15.0
+    justification: "Deterministic critical domain rule overrides represent high-confidence fault or exploit signatures."
+  blast_radius:
+    weight: 15.0
+    justification: "Wider spread across distinct components or entities within the dataset window increases operational impact."
+
+forecast:
+  alpha: 0.30
+  horizon_steps: 6
+  label: "indicative, not validated"

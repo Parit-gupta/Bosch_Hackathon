@@ -1,0 +1,39 @@
+# Deterministic, read-only log line router configuration.
+# Weights and thresholds are documented here and never hard-coded in router.py.
+
+datasets:
+  - hdfs
+  - openstack
+  - apache
+  - linux
+
+# Evidence weights per candidate dataset (sum of max signals = 1.00):
+#   - header_regex:       reuses the dataset adapter's line_regex from configs/<ds>.yaml
+#   - continuation_regex: reuses Apache's continuation_regex for headerless CGI stderr lines
+#   - fingerprint:        domain content markers (blk_/dfs.*, req-/instance UUID/nova.*, [error]/mod_jk/httpd, syslog/sshd/rpc.statd/kernel)
+#   - template_hit:       frozen Drain3 template match (template_id != -1) from inference_bundle.joblib
+weights:
+  header_regex: 0.55
+  continuation_regex: 0.45
+  fingerprint: 0.25
+  template_hit: 0.20
+
+thresholds:
+  # Minimum confidence required to assign a dataset; below this -> "unknown"
+  min_confidence: 0.45
+  # Dashboard warning threshold when a manual dataset selection contradicts the router
+  override_warning: 0.70
+  # If runner-up is within this margin of best score, apply an ambiguity confidence penalty
+  ambiguity_margin: 0.20
+  # Fraction of the overlap ratio deducted when multiple datasets have competing evidence
+  ambiguity_penalty_factor: 0.25
+
+# File-level contiguity smoothing rule:
+#   Only smooths an isolated non-empty line whose own confidence is <= max_confidence_to_smooth
+#   (or "unknown") when BOTH its immediately preceding and immediately following non-empty
+#   neighbors routed confidently (>= min_confidence) to the SAME dataset.
+#   Never smooths across a dataset boundary (prev != next) and never overrides confident lines.
+smoothing:
+  enabled: true
+  max_confidence_to_smooth: 0.44
+  smoothed_confidence: 0.55

@@ -1,0 +1,337 @@
+{
+  "found": true,
+  "dataset_name": "openstack",
+  "target_anomaly": {
+    "anomaly_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+    "unit_id": "openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c",
+    "entity_id": "0f079bdd-4117-4f6a-8b49-f3fb720b483c",
+    "service_or_component": "nova-compute:nova.compute.claims",
+    "timestamp": "2017-05-16T06:24:49.086000",
+    "anomaly_score": 0.995,
+    "risk_level": "critical",
+    "anomaly_category": "abnormal_sequence",
+    "rule_override": true,
+    "evidence_ids": [
+      "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:1",
+      "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:2",
+      "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:3"
+    ]
+  },
+  "correlation_window_minutes": 15,
+  "timeline": [
+    {
+      "timestamp": "2017-05-16T06:24:49.086000",
+      "anomaly_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+      "evidence_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:3",
+      "log_id": "openstack:openstack_normal1.log:52277",
+      "template_id": 29,
+      "detector_name": "stat_iqr_duration",
+      "reason": "High numeric metric value=31879.434 in template 29 (stat_iqr_duration)",
+      "message": "[instance: 0f079bdd-4117-4f6a-8b49-f3fb720b483c] Attempting claim: memory 2048 MB, disk 20 GB, vcpus 1 CPU"
+    },
+    {
+      "timestamp": "2017-05-16T06:24:49.381000",
+      "anomaly_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+      "evidence_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:2",
+      "log_id": "openstack:openstack_normal1.log:52286",
+      "template_id": 1,
+      "detector_name": "stat_iqr_duration",
+      "reason": "High numeric metric value=31879.434 in template 1 (stat_iqr_duration)",
+      "message": "10.11.10.1 \"GET /v2/54fadb412c4e40cdbaed9335e4c35a9e/servers/0f079bdd-4117-4f6a-8b49-f3fb720b483c HTTP/1.1\" status: 200 len: 1708 time: 0.1990368"
+    },
+    {
+      "timestamp": "2017-05-16T06:25:02.867000",
+      "anomaly_id": "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg",
+      "evidence_id": "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg:1",
+      "log_id": "openstack:openstack_normal1.log:52309",
+      "template_id": 71,
+      "detector_name": "stat_zscore_unit_length",
+      "reason": "High numeric metric value=10.000 in template 71 (stat_zscore_unit_length)",
+      "message": "Bad response code while validating token: 503"
+    },
+    {
+      "timestamp": "2017-05-16T06:25:02.868000",
+      "anomaly_id": "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg",
+      "evidence_id": "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg:3",
+      "log_id": "openstack:openstack_normal1.log:52310",
+      "template_id": 72,
+      "detector_name": "stat_zscore_unit_length",
+      "reason": "High numeric metric value=10.000 in template 72 (stat_zscore_unit_length)",
+      "message": "Identity response: <!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">"
+    },
+    {
+      "timestamp": "2017-05-16T06:25:02.869000",
+      "anomaly_id": "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg",
+      "evidence_id": "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg:2",
+      "log_id": "openstack:openstack_normal1.log:52311",
+      "template_id": 73,
+      "detector_name": "stat_zscore_unit_length",
+      "reason": "Fault/security keyword match in template 73 (stat_zscore_unit_length)",
+      "message": "Unable to validate token: Failed to fetch token data from identity server"
+    },
+    {
+      "timestamp": "2017-05-16T15:15:54.960000",
+      "anomaly_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+      "evidence_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:1",
+      "log_id": "openstack:openstack_normal2.log:1",
+      "template_id": 24,
+      "detector_name": "stat_iqr_duration",
+      "reason": "High numeric metric value=31879.434 in template 24 (stat_iqr_duration)",
+      "message": "[instance: 0f079bdd-4117-4f6a-8b49-f3fb720b483c] Took 0.54 seconds to deallocate network for instance."
+    }
+  ],
+  "earliest_deviating_events": [
+    {
+      "anomaly_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+      "entity_id": "0f079bdd-4117-4f6a-8b49-f3fb720b483c",
+      "timestamp": "2017-05-16T06:24:49.086000",
+      "evidence_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:3",
+      "log_id": "openstack:openstack_normal1.log:52277",
+      "template_id": 29,
+      "detector_name": "stat_iqr_duration",
+      "message": "[instance: 0f079bdd-4117-4f6a-8b49-f3fb720b483c] Attempting claim: memory 2048 MB, disk 20 GB, vcpus 1 CPU"
+    },
+    {
+      "anomaly_id": "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg",
+      "entity_id": null,
+      "timestamp": "2017-05-16T06:25:02.867000",
+      "evidence_id": "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg:1",
+      "log_id": "openstack:openstack_normal1.log:52309",
+      "template_id": 71,
+      "detector_name": "stat_zscore_unit_length",
+      "message": "Bad response code while validating token: 503"
+    }
+  ],
+  "ranked_contributing_events": [
+    {
+      "anomaly_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+      "label": "primary anomaly event",
+      "entity_id": "0f079bdd-4117-4f6a-8b49-f3fb720b483c",
+      "service_or_component": "nova-compute:nova.compute.claims",
+      "timestamp": "2017-05-16T06:24:49.086000",
+      "confidence": 0.9975,
+      "relationships": [
+        "target_anomaly_evidence"
+      ],
+      "evidence_ids": [
+        "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:1",
+        "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:2",
+        "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:3"
+      ],
+      "log_ids": [
+        "openstack:openstack_normal2.log:1",
+        "openstack:openstack_normal1.log:52286",
+        "openstack:openstack_normal1.log:52277"
+      ],
+      "summary": "[OPENSTACK | CRITICAL | score=0.995] Unit openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c flagged as abnormal_sequence (n_logs=12, n_error=0, n_new_templates=0). Lead signal: stat_iqr_duration observed=31879.434 vs training baseline=43.695. Fired detectors (12): stat_zscore_unit_length, stat_iqr_duration, stat_template_jsd, ml_iforest_counts, ml_ecod_counts, ml_hbos_counts, ml_lof_counts, ml_autoencoder_recon, ml_pca_recon, pattern_rare_transitions, rule_openstack_extreme_latency, rule_openstack_lifecycle_or_error. Critical domain rule override applied."
+    },
+    {
+      "anomaly_id": "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg",
+      "label": "likely contributing event (co-occurring in window/component)",
+      "entity_id": null,
+      "service_or_component": "nova-api:nova.osapi_compute.wsgi.server",
+      "timestamp": "2017-05-16T06:25:00",
+      "confidence": 0.597,
+      "relationships": [],
+      "evidence_ids": [
+        "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg:1",
+        "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg:2",
+        "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg:3"
+      ],
+      "log_ids": [
+        "openstack:openstack_normal1.log:52309",
+        "openstack:openstack_normal1.log:52311",
+        "openstack:openstack_normal1.log:52310"
+      ],
+      "summary": "[OPENSTACK | CRITICAL | score=0.995] Unit openstack:window:2017-05-16T06:25:00 flagged as abnormal_sequence (n_logs=10, n_error=2, n_new_templates=0). Lead signal: stat_zscore_unit_length observed=10.000 vs training baseline=474.425. Fired detectors (7): stat_zscore_unit_length, stat_template_jsd, ml_iforest_counts, ml_lof_counts, ml_autoencoder_recon, pattern_rare_transitions, rule_openstack_lifecycle_or_error. Critical domain rule override applied."
+    }
+  ],
+  "affected_components": [
+    "nova-api:nova.osapi_compute.wsgi.server",
+    "nova-compute:nova.compute.claims"
+  ],
+  "dependency_context": {
+    "note": "Architectural domain knowledge from configs/dependencies.yaml (NOT derived from logs).",
+    "edges": [
+      {
+        "from": "nova-api",
+        "to": "nova-scheduler",
+        "relationship": "routes_instance_create_request_for_placement",
+        "source": "OpenStack Nova Architecture Documentation",
+        "assumed": true
+      },
+      {
+        "from": "nova-scheduler",
+        "to": "nova-compute",
+        "relationship": "dispatches_scheduled_vm_to_compute_host",
+        "source": "OpenStack Nova Architecture Documentation",
+        "assumed": true
+      },
+      {
+        "from": "nova-compute",
+        "to": "nova.virt.libvirt.driver",
+        "relationship": "invokes_hypervisor_image_spawn_and_storage",
+        "source": "OpenStack Nova Compute Libvirt Driver specification",
+        "assumed": true
+      }
+    ]
+  },
+  "evidence_graph": {
+    "nodes": [
+      {
+        "id": "anomaly:openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+        "node_type": "anomaly",
+        "dataset_name": "openstack",
+        "anomaly_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+        "score": 0.995,
+        "risk_level": "critical",
+        "category": "abnormal_sequence",
+        "timestamp": "2017-05-16T06:24:49.086000",
+        "is_target": true
+      },
+      {
+        "id": "component:openstack:nova-compute:nova.compute.claims",
+        "node_type": "component",
+        "dataset_name": "openstack",
+        "label": "nova-compute:nova.compute.claims"
+      },
+      {
+        "id": "entity:openstack:0f079bdd-4117-4f6a-8b49-f3fb720b483c",
+        "node_type": "entity",
+        "dataset_name": "openstack",
+        "label": "0f079bdd-4117-4f6a-8b49-f3fb720b483c"
+      },
+      {
+        "id": "template:openstack:T24",
+        "node_type": "template",
+        "dataset_name": "openstack",
+        "template_id": 24,
+        "label": "T24"
+      },
+      {
+        "id": "template:openstack:T1",
+        "node_type": "template",
+        "dataset_name": "openstack",
+        "template_id": 1,
+        "label": "T1"
+      },
+      {
+        "id": "template:openstack:T29",
+        "node_type": "template",
+        "dataset_name": "openstack",
+        "template_id": 29,
+        "label": "T29"
+      },
+      {
+        "id": "anomaly:openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg",
+        "node_type": "anomaly",
+        "dataset_name": "openstack",
+        "anomaly_id": "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg",
+        "score": 0.995,
+        "risk_level": "critical",
+        "category": "abnormal_sequence",
+        "timestamp": "2017-05-16T06:25:00",
+        "is_target": false
+      },
+      {
+        "id": "component:openstack:nova-api:nova.osapi_compute.wsgi.server",
+        "node_type": "component",
+        "dataset_name": "openstack",
+        "label": "nova-api:nova.osapi_compute.wsgi.server"
+      },
+      {
+        "id": "template:openstack:T71",
+        "node_type": "template",
+        "dataset_name": "openstack",
+        "template_id": 71,
+        "label": "T71"
+      },
+      {
+        "id": "template:openstack:T73",
+        "node_type": "template",
+        "dataset_name": "openstack",
+        "template_id": 73,
+        "label": "T73"
+      },
+      {
+        "id": "template:openstack:T72",
+        "node_type": "template",
+        "dataset_name": "openstack",
+        "template_id": 72,
+        "label": "T72"
+      }
+    ],
+    "edges": [
+      {
+        "source": "anomaly:openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+        "target": "component:openstack:nova-compute:nova.compute.claims",
+        "edge_type": "same-component",
+        "weight": 0.7
+      },
+      {
+        "source": "anomaly:openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+        "target": "entity:openstack:0f079bdd-4117-4f6a-8b49-f3fb720b483c",
+        "edge_type": "same-entity",
+        "weight": 0.95
+      },
+      {
+        "source": "anomaly:openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+        "target": "template:openstack:T24",
+        "edge_type": "observed-template",
+        "weight": 0.8,
+        "evidence_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:1",
+        "log_id": "openstack:openstack_normal2.log:1"
+      },
+      {
+        "source": "anomaly:openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+        "target": "template:openstack:T1",
+        "edge_type": "observed-template",
+        "weight": 0.8,
+        "evidence_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:2",
+        "log_id": "openstack:openstack_normal1.log:52286"
+      },
+      {
+        "source": "anomaly:openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+        "target": "template:openstack:T29",
+        "edge_type": "observed-template",
+        "weight": 0.8,
+        "evidence_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:3",
+        "log_id": "openstack:openstack_normal1.log:52277"
+      },
+      {
+        "source": "anomaly:openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg",
+        "target": "component:openstack:nova-api:nova.osapi_compute.wsgi.server",
+        "edge_type": "same-component",
+        "weight": 0.7
+      },
+      {
+        "source": "anomaly:openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg",
+        "target": "template:openstack:T71",
+        "edge_type": "observed-template",
+        "weight": 0.8,
+        "evidence_id": "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg:1",
+        "log_id": "openstack:openstack_normal1.log:52309"
+      },
+      {
+        "source": "anomaly:openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg",
+        "target": "template:openstack:T73",
+        "edge_type": "observed-template",
+        "weight": 0.8,
+        "evidence_id": "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg:2",
+        "log_id": "openstack:openstack_normal1.log:52311"
+      },
+      {
+        "source": "anomaly:openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg",
+        "target": "template:openstack:T72",
+        "edge_type": "observed-template",
+        "weight": 0.8,
+        "evidence_id": "openstack:openstack:window:2017-05-16T06:25:00:v2_untuned_rank_avg:3",
+        "log_id": "openstack:openstack_normal1.log:52310"
+      }
+    ]
+  },
+  "what_we_cannot_conclude": [
+    "Log co-occurrence or temporal precedence alone does not prove root-cause causation without external telemetry (CPU, disk I/O, network packet drops).",
+    "Domain dependency edges from configs/dependencies.yaml are labelled assumed architectural context and were not discovered from raw logs."
+  ]
+}

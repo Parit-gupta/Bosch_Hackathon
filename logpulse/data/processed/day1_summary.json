@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-07T10:38:20.769701+00:00",
+  "generated_at_utc": "2026-12-07T21:56:36.200669+00:00",
   "project": "LogPulse: Domain-Adaptive Hybrid Anomaly Detection (DAHAD) \u2014 Day 1",
   "principles": [
     "Datasets are strictly isolated; scores are calibrated per dataset and never compared uncalibrated across datasets.",
@@ -61,21 +61,21 @@
         }
       ],
       "anomaly_counts_by_risk": {
-        "high": 7617,
-        "medium": 121929,
-        "critical": 10381,
-        "low": 435134
+        "critical": 15460,
+        "low": 555231,
+        "high": 2596,
+        "medium": 1774
       },
-      "flagged_anomalies_total": 17998,
-      "evidence_records_total": 51044,
+      "flagged_anomalies_total": 18056,
+      "evidence_records_total": 51218,
       "headline_evaluation": {
-        "fusion_mode": "validation_tuned_grid_search",
+        "fusion_mode": "logistic_regression_cv_stacking_val",
         "metric_scope": "HDFS test block-level (strong labels)",
-        "precision": 0.8699,
-        "recall": 0.9518,
-        "f1": 0.909,
-        "pr_auc": 0.9333,
-        "fpr": 0.00211,
+        "precision": 0.9004,
+        "recall": 0.9529,
+        "f1": 0.9259,
+        "pr_auc": 0.953,
+        "fpr": 0.00156,
         "n_positive_test": 1679
       },
       "early_warning_bursts": [
@@ -174,8 +174,8 @@
         }
       ],
       "anomaly_counts_by_risk": {
-        "low": 2274,
-        "medium": 105,
+        "low": 2273,
+        "medium": 106,
         "high": 36,
         "critical": 11
       },
@@ -184,16 +184,16 @@
       "headline_evaluation": {
         "fusion_mode": "untuned_rank_average",
         "metric_scope": "OpenStack test VM instances (n=4 injected positives, weak overall)",
-        "pr_auc": 0.2667,
+        "pr_auc": 0.2099,
         "injected_ranks": [
-          9,
           10,
           11,
-          12
+          12,
+          13
         ],
         "coarse_file_separation": {
-          "val_normal2_holdout_mean_score": 0.3571,
-          "test_abnormal_file_mean_score": 0.3396,
+          "val_normal2_holdout_mean_score": 0.3504,
+          "test_abnormal_file_mean_score": 0.3299,
           "val_normal2_alert_rate": 0.0128,
           "test_abnormal_alert_rate": 0.0176
         }
@@ -259,20 +259,20 @@
         }
       ],
       "anomaly_counts_by_risk": {
-        "high": 50,
-        "low": 2863,
-        "medium": 345,
+        "high": 111,
+        "low": 2790,
+        "medium": 357,
         "critical": 191
       },
-      "flagged_anomalies_total": 241,
-      "evidence_records_total": 723,
+      "flagged_anomalies_total": 302,
+      "evidence_records_total": 906,
       "headline_evaluation": {
         "fusion_mode": "untuned_rank_average",
         "metric_scope": "Unlabelled proxy evaluation (no accuracy claims)",
         "synthetic_injection": {
           "label": "SYNTHETIC_SANITY_CHECK_NOT_REAL_GROUND_TRUTH",
           "n_injected_units": 20,
-          "operating_threshold": 0.85,
+          "operating_threshold": 0.8032,
           "volume_burst_5x_p99_recovery_rate": 1.0,
           "unseen_template_injection_recovery_rate": 1.0,
           "caveat": "Synthetic injections verify detector sensitivity to planted bursts/unseen templates only; they do not measure real incident precision/recall."
@@ -375,20 +375,20 @@
         }
       ],
       "anomaly_counts_by_risk": {
-        "low": 1072,
+        "low": 1018,
         "critical": 16,
-        "medium": 28,
-        "high": 2
+        "medium": 80,
+        "high": 4
       },
-      "flagged_anomalies_total": 18,
-      "evidence_records_total": 51,
+      "flagged_anomalies_total": 20,
+      "evidence_records_total": 57,
       "headline_evaluation": {
         "fusion_mode": "untuned_rank_average",
         "metric_scope": "Unlabelled proxy evaluation (no accuracy claims)",
         "synthetic_injection": {
           "label": "SYNTHETIC_SANITY_CHECK_NOT_REAL_GROUND_TRUTH",
           "n_injected_units": 20,
-          "operating_threshold": 0.85,
+          "operating_threshold": 0.791,
           "volume_burst_5x_p99_recovery_rate": 1.0,
           "unseen_template_injection_recovery_rate": 1.0,
           "caveat": "Synthetic injections verify detector sensitivity to planted bursts/unseen templates only; they do not measure real incident precision/recall."

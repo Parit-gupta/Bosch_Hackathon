@@ -1,12 +1,12 @@
 {
   "dataset_name": "openstack",
   "stage": "detection_fusion_evidence",
-  "git_commit": null,
-  "config_hash": "3a42763155f46f13",
+  "git_commit": "2ca0837280bc3983eadb80dfe5737a667de6f31e",
+  "config_hash": "efa512c8bf6cffb9",
   "random_seed": 42,
-  "start_time_utc": "2026-12-07T10:38:09.517667+00:00",
-  "end_time_utc": "2026-12-07T10:38:15.747115+00:00",
-  "duration_s": 6.229,
+  "start_time_utc": "2026-12-07T21:50:09.229148+00:00",
+  "end_time_utc": "2026-12-07T21:50:13.864961+00:00",
+  "duration_s": 4.636,
   "library_versions": {
     "python": "3.11.9",
     "pandas": "3.0.5",
@@ -41,7 +41,7 @@
     }
   ],
   "row_counts": {
-    "detector_scores": 24260,
+    "detector_scores": 33964,
     "anomaly_results": 47,
     "evidence_records": 141
   }

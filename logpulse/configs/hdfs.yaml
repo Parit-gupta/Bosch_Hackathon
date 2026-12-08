@@ -45,3 +45,21 @@ labels:
   present: true
   granularity: entity
   confidence: strong
+
+ml:
+  unsupervised_fit: normal_train_only
+  subsample_max_rows: 50000
+  correlation_drop_threshold: 0.95
+  detectors:
+    - ml_iforest_counts
+    - ml_pca_recon
+    - ml_ecod_counts
+    - ml_hbos_counts
+    - ml_lof_counts
+    - ml_autoencoder_recon
+    - ml_lgbm_supervised
+  supervised_model:
+    enabled: true
+    model_type: lightgbm
+    class_weight: balanced
+  fusion_mode: logistic_stacking_val_cv

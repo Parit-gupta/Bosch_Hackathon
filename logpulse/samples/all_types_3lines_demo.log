@@ -1,0 +1,12 @@
+081111 120001 143 INFO dfs.DataNode$DataXceiver: Receiving block blk_-5555555555555555555 src: /10.250.19.102:39325 dest: /10.250.19.102:50010
+081111 120002 145 INFO dfs.DataNode$DataXceiver: writeBlock blk_-5555555555555555555 received exception java.io.IOException: Could not read from stream
+081111 120003 145 INFO dfs.DataNode$PacketResponder: PacketResponder 1 for block blk_-5555555555555555555 Interrupted.
+nova-compute.log.2017-05-14_21:27:09 2017-05-14 20:10:01.000 2931 INFO nova.virt.libvirt.driver [req-e285b551-587f-4c1d-8eba-dceb2673637f 113d3a99c3da401fbd62cc2caa5b96d2 54fadb412c4e40cdbaed9335e4c35a9e - - -] [instance: 88888888-8888-4888-8888-888888888888] Creating image
+nova-compute.log.2017-05-14_21:27:09 2017-05-14 20:10:55.000 2931 ERROR nova.compute.manager [req-e285b551-587f-4c1d-8eba-dceb2673637f 113d3a99c3da401fbd62cc2caa5b96d2 54fadb412c4e40cdbaed9335e4c35a9e - - -] [instance: 88888888-8888-4888-8888-888888888888] Took 51.59 seconds to spawn the instance on the hypervisor.
+nova-compute.log.2017-05-14_21:27:09 2017-05-14 20:11:15.560 2931 ERROR nova.compute.manager [req-e285b551-587f-4c1d-8eba-dceb2673637f 113d3a99c3da401fbd62cc2caa5b96d2 54fadb412c4e40cdbaed9335e4c35a9e - - -] [instance: 88888888-8888-4888-8888-888888888888] Hypervisor libvirt storage attach timeout on volume.
+[Wed Nov 16 14:01:00 2005] [error] [client 216.68.171.39] File does not exist: /var/www/html/favicon.ico
+[Wed Nov 16 14:01:01 2005] [error] mod_jk child workerEnv in error state 6
+[Wed Nov 16 14:01:02 2005] [error] Critical upstream socket pool completely exhausted
+Jan 24 10:12:00 combo su(pam_unix)[3101]: session opened for user cyrus by (uid=0)
+Jan 24 10:12:01 combo rpc.statd[1234]: gethostbyname error for ^X\xff\xff\xff%8x%8x%8x%hn\220\220\220
+Jan 24 10:12:02 combo kernel: Unexpected fatal hardware bus parity corruption detected

@@ -1,0 +1,55 @@
+{
+  "found": true,
+  "dataset_name": "linux",
+  "anomaly_id": "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg",
+  "anomaly_category": "security_pattern",
+  "risk_level": "critical",
+  "matched_playbooks": [
+    "pb_linux_security_exploit"
+  ],
+  "evidence_ids": [
+    "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:1",
+    "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:2",
+    "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:3"
+  ],
+  "verified_actions": [
+    {
+      "playbook_id": "pb_linux_security_exploit",
+      "action": "Immediately audit/disable `rpc.statd` exposure or patch `nfs-utils` if `gethostbyname` format-string exploit payloads appear.",
+      "basis": "CVE-2000-0666 / CERT Advisory CA-2000-17 (rpc.statd format string vulnerability)",
+      "verified": true,
+      "risk_of_action": "medium (stopping rpc.statd impacts NFS file locking)",
+      "evidence_ids": [
+        "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:1",
+        "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:2",
+        "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:3"
+      ]
+    },
+    {
+      "playbook_id": "pb_linux_security_exploit",
+      "action": "Block offending `rhost` IPs and verify `/var/log/secure` / PAM SSH brute-force attempts.",
+      "basis": "Linux Security & OpenSSH Hardening Guide",
+      "verified": true,
+      "risk_of_action": "low-to-medium (firewall rule update)",
+      "evidence_ids": [
+        "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:1",
+        "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:2",
+        "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:3"
+      ]
+    }
+  ],
+  "general_suggestions": [
+    {
+      "playbook_id": "pb_linux_security_exploit",
+      "action": "Rotate privileged credentials and audit `uid=0` / `su` sessions opened during the same window.",
+      "basis": "General incident containment practice",
+      "verified": false,
+      "risk_of_action": "medium (active session disruption)",
+      "evidence_ids": [
+        "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:1",
+        "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:2",
+        "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:3"
+      ]
+    }
+  ]
+}

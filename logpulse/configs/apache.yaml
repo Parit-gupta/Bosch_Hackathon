@@ -37,3 +37,17 @@ labels:
   present: false
   granularity: none
   confidence: none
+
+ml:
+  unsupervised_fit: all_train
+  subsample_max_rows: 50000
+  correlation_drop_threshold: 0.95
+  detectors:
+    - ml_iforest_counts
+    - ml_ecod_counts
+    - ml_hbos_counts
+    - ml_lof_counts
+    - ml_autoencoder_recon
+    - ml_mahalanobis_mcd
+    - ml_hw_ewma_residual
+  fusion_mode: untuned_rank_average

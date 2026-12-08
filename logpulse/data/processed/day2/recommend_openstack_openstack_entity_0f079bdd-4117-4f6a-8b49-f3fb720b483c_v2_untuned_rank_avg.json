@@ -1,0 +1,55 @@
+{
+  "found": true,
+  "dataset_name": "openstack",
+  "anomaly_id": "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg",
+  "anomaly_category": "abnormal_sequence",
+  "risk_level": "critical",
+  "matched_playbooks": [
+    "pb_openstack_latency_lifecycle"
+  ],
+  "evidence_ids": [
+    "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:1",
+    "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:2",
+    "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:3"
+  ],
+  "verified_actions": [
+    {
+      "playbook_id": "pb_openstack_latency_lifecycle",
+      "action": "Inspect `nova-compute` and `libvirtd` host CPU/I/O saturation and Glance image-cache transfer latency on the compute node.",
+      "basis": "OpenStack Operations Guide \u2014 Compute Troubleshooting (slow instance spawn)",
+      "verified": true,
+      "risk_of_action": "low (read-only host telemetry)",
+      "evidence_ids": [
+        "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:1",
+        "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:2",
+        "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:3"
+      ]
+    },
+    {
+      "playbook_id": "pb_openstack_latency_lifecycle",
+      "action": "Verify Neutron/Cinder volume attach health if VM lifecycle stalls before `Instance spawned successfully`.",
+      "basis": "OpenStack Administrator Guide \u2014 Instance Provisioning Lifecycle",
+      "verified": true,
+      "risk_of_action": "low (read-only API/service check)",
+      "evidence_ids": [
+        "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:1",
+        "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:2",
+        "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:3"
+      ]
+    }
+  ],
+  "general_suggestions": [
+    {
+      "playbook_id": "pb_openstack_latency_lifecycle",
+      "action": "Consider live-migrating workloads off the degraded hypervisor if spawn latency remains >2x baseline.",
+      "basis": "General cloud capacity management practice",
+      "verified": false,
+      "risk_of_action": "medium (VM migration network load)",
+      "evidence_ids": [
+        "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:1",
+        "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:2",
+        "openstack:openstack:entity:0f079bdd-4117-4f6a-8b49-f3fb720b483c:v2_untuned_rank_avg:3"
+      ]
+    }
+  ]
+}

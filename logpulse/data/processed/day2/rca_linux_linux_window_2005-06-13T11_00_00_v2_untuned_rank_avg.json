@@ -1,0 +1,167 @@
+{
+  "found": true,
+  "dataset_name": "linux",
+  "target_anomaly": {
+    "anomaly_id": "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg",
+    "unit_id": "linux:window:2005-06-13T11:00:00",
+    "entity_id": null,
+    "service_or_component": "rpc.statd",
+    "timestamp": "2005-06-13T11:00:00",
+    "anomaly_score": 0.995,
+    "risk_level": "critical",
+    "anomaly_category": "security_pattern",
+    "rule_override": true,
+    "evidence_ids": [
+      "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:1",
+      "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:2",
+      "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:3"
+    ]
+  },
+  "correlation_window_minutes": 120,
+  "timeline": [
+    {
+      "timestamp": "2005-06-13T11:55:04",
+      "anomaly_id": "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg",
+      "evidence_id": "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:1",
+      "log_id": "linux:Linux.log:868",
+      "template_id": 215,
+      "detector_name": "rule_linux_auth_security",
+      "reason": "Fault/security keyword match in template 215 (rule_linux_auth_security)",
+      "message": "gethostbyname error for ^X\ufffd\ufffd\ufffd^X\ufffd\ufffd\ufffd^Z\ufffd\ufffd\ufffd^Z\ufffd\ufffd\ufffd%8x%8x%8x%8x%8x%8x%8x%8x%8x%62716x%hn%51859x%hn\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\"
+    },
+    {
+      "timestamp": "2005-06-13T11:55:05",
+      "anomaly_id": "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg",
+      "evidence_id": "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:2",
+      "log_id": "linux:Linux.log:869",
+      "template_id": 215,
+      "detector_name": "rule_linux_auth_security",
+      "reason": "Fault/security keyword match in template 215 (rule_linux_auth_security)",
+      "message": "gethostbyname error for ^X\ufffd\ufffd\ufffd^X\ufffd\ufffd\ufffd^Z\ufffd\ufffd\ufffd^Z\ufffd\ufffd\ufffd%8x%8x%8x%8x%8x%8x%8x%8x%8x%62716x%hn%51859x%hn\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\"
+    },
+    {
+      "timestamp": "2005-06-13T11:55:08",
+      "anomaly_id": "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg",
+      "evidence_id": "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:3",
+      "log_id": "linux:Linux.log:870",
+      "template_id": 215,
+      "detector_name": "rule_linux_auth_security",
+      "reason": "Fault/security keyword match in template 215 (rule_linux_auth_security)",
+      "message": "gethostbyname error for ^X\ufffd\ufffd\ufffd^X\ufffd\ufffd\ufffd^Z\ufffd\ufffd\ufffd^Z\ufffd\ufffd\ufffd%8x%8x%8x%8x%8x%8x%8x%8x%8x%62716x%hn%51859x%hn\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\"
+    }
+  ],
+  "earliest_deviating_events": [
+    {
+      "anomaly_id": "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg",
+      "entity_id": null,
+      "timestamp": "2005-06-13T11:55:04",
+      "evidence_id": "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:1",
+      "log_id": "linux:Linux.log:868",
+      "template_id": 215,
+      "detector_name": "rule_linux_auth_security",
+      "message": "gethostbyname error for ^X\ufffd\ufffd\ufffd^X\ufffd\ufffd\ufffd^Z\ufffd\ufffd\ufffd^Z\ufffd\ufffd\ufffd%8x%8x%8x%8x%8x%8x%8x%8x%8x%62716x%hn%51859x%hn\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\220\\"
+    }
+  ],
+  "ranked_contributing_events": [
+    {
+      "anomaly_id": "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg",
+      "label": "primary anomaly event",
+      "entity_id": null,
+      "service_or_component": "rpc.statd",
+      "timestamp": "2005-06-13T11:00:00",
+      "confidence": 0.9975,
+      "relationships": [
+        "target_anomaly_evidence"
+      ],
+      "evidence_ids": [
+        "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:1",
+        "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:2",
+        "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:3"
+      ],
+      "log_ids": [
+        "linux:Linux.log:868",
+        "linux:Linux.log:869",
+        "linux:Linux.log:870"
+      ],
+      "summary": "[LINUX | CRITICAL | score=0.995] Unit linux:window:2005-06-13T11:00:00 flagged as security_pattern (n_logs=6, n_error=0, n_new_templates=0). Lead signal: rule_linux_auth_security observed=6.000 vs training baseline=43.860. Fired detectors (2): stat_template_jsd, rule_linux_auth_security. Critical domain rule override applied."
+    }
+  ],
+  "affected_components": [
+    "rpc.statd"
+  ],
+  "dependency_context": {
+    "note": "Architectural domain knowledge from configs/dependencies.yaml (NOT derived from logs).",
+    "edges": [
+      {
+        "from": "sshd(pam_unix)",
+        "to": "pam_auth_subsystem",
+        "relationship": "delegates_ssh_user_authentication",
+        "source": "Linux-PAM System Administrators Guide",
+        "assumed": true
+      },
+      {
+        "from": "rpc.statd",
+        "to": "nfs_lock_daemon",
+        "relationship": "monitors_remote_host_reboot_status",
+        "source": "Linux NFS-utils rpc.statd manual",
+        "assumed": true
+      },
+      {
+        "from": "kernel",
+        "to": "user_space_processes",
+        "relationship": "manages_oom_killer_and_hardware_interrupts",
+        "source": "Linux Kernel Memory Management Documentation",
+        "assumed": true
+      }
+    ]
+  },
+  "evidence_graph": {
+    "nodes": [
+      {
+        "id": "anomaly:linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg",
+        "node_type": "anomaly",
+        "dataset_name": "linux",
+        "anomaly_id": "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg",
+        "score": 0.995,
+        "risk_level": "critical",
+        "category": "security_pattern",
+        "timestamp": "2005-06-13T11:00:00",
+        "is_target": true
+      },
+      {
+        "id": "component:linux:rpc.statd",
+        "node_type": "component",
+        "dataset_name": "linux",
+        "label": "rpc.statd"
+      },
+      {
+        "id": "template:linux:T215",
+        "node_type": "template",
+        "dataset_name": "linux",
+        "template_id": 215,
+        "label": "T215"
+      }
+    ],
+    "edges": [
+      {
+        "source": "anomaly:linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg",
+        "target": "component:linux:rpc.statd",
+        "edge_type": "same-component",
+        "weight": 0.7
+      },
+      {
+        "source": "anomaly:linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg",
+        "target": "template:linux:T215",
+        "edge_type": "observed-template",
+        "weight": 0.8,
+        "evidence_id": "linux:linux:window:2005-06-13T11:00:00:v2_untuned_rank_avg:3",
+        "log_id": "linux:Linux.log:870"
+      }
+    ]
+  },
+  "what_we_cannot_conclude": [
+    "Log co-occurrence or temporal precedence alone does not prove root-cause causation without external telemetry (CPU, disk I/O, network packet drops).",
+    "Domain dependency edges from configs/dependencies.yaml are labelled assumed architectural context and were not discovered from raw logs.",
+    "LINUX has no ground-truth incident labels; contributing events reflect unusual behavioral co-occurrence only."
+  ]
+}

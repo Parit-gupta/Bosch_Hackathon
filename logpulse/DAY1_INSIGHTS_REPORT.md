@@ -8,10 +8,10 @@
 
 | Dataset | Logs Parsed | Parse Rate | Templates | Flagged Anomalies | Top Affected Service | Primary Early-Warning Signal |
 | :--- | ---: | ---: | ---: | ---: | :--- | :--- |
-| **HDFS** | 11,175,629 | 100.0% | 37 | 17,998 | `dfs.FSNamesystem` (10,182) | Exception templates, replica deviation, unseen templates |
+| **HDFS** | 11,175,629 | 100.0% | 37 | 18,056 | `dfs.FSNamesystem` (10,399) | Exception templates, replica deviation, unseen templates |
 | **OPENSTACK** | 207,820 | 100.0% | 74 | 47 | `nova-compute:nova.compute.manager` (34) | VM spawn/lifecycle latency spikes (>20.4s baseline) |
-| **APACHE** | 56,482 | 100.0% | 30 | 241 | `httpd` (241) | mod_jk worker fault storms, SIGTERM restarts, 300x-680x bursts |
-| **LINUX** | 25,567 | 100.0% | 324 | 18 | `sshd(pam_unix)` (9) | rpc.statd exploit, SSH auth brute-force, kernel OOM kills |
+| **APACHE** | 56,482 | 100.0% | 30 | 302 | `httpd` (302) | mod_jk worker fault storms, SIGTERM restarts, 300x-680x bursts |
+| **LINUX** | 25,567 | 100.0% | 324 | 20 | `sshd(pam_unix)` (9) | rpc.statd exploit, SSH auth brute-force, kernel OOM kills |
 
 ---
 
@@ -108,22 +108,22 @@
 
 | Service / Component | Flagged Anomalies | Share | Critical | High | Max Score | Dominant Category |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
-| `dfs.FSNamesystem` | 10,182 | 56.6% | 5,790 | 4,392 | 0.9950 | `repeated_failure` |
-| `dfs.DataNode$DataXceiver` | 7,466 | 41.5% | 4,501 | 2,965 | 0.9950 | `repeated_failure` |
-| `dfs.DataNode$PacketResponder` | 350 | 1.9% | 90 | 260 | 0.9950 | `abnormal_sequence` |
+| `dfs.FSNamesystem` | 10,399 | 57.6% | 8,708 | 1,691 | 0.9982 | `repeated_failure` |
+| `dfs.DataNode$DataXceiver` | 7,296 | 40.4% | 6,661 | 635 | 0.9981 | `repeated_failure` |
+| `dfs.DataNode$PacketResponder` | 361 | 2.0% | 91 | 270 | 0.9950 | `abnormal_sequence` |
 
 **Top 5 Highlighted Anomalies (with Evidence):**
 
-- **`hdfs:entity:blk_6433457870339981231`** (`dfs.FSNamesystem` | `CRITICAL` | score `0.9950` | `repeated_failure`): [HDFS | CRITICAL | score=0.995] Unit hdfs:entity:blk_6433457870339981231 flagged as repeated_failure (n_logs=20, n_error=0, n_new_templates=0). Lead signal: rule_hdfs_exception_templates observed=1.000 vs training baseline=0.000. Fired detectors (2): pattern_rare_transitions, rule_hdfs_exception_templates. Critical domain rule override applied.  
+- **`hdfs:entity:blk_6180515937140679205`** (`dfs.FSNamesystem` | `CRITICAL` | score `0.9981` | `abnormal_sequence`): [HDFS | CRITICAL | score=0.998] Unit hdfs:entity:blk_6180515937140679205 flagged as abnormal_sequence (n_logs=17, n_error=0, n_new_templates=1). Lead signal: ml_lgbm_supervised observed=1.000 vs training baseline=0.000. Fired detectors (11): stat_template_jsd, ml_iforest_counts, ml_ecod_counts, ml_hbos_counts, ml_lof_counts, ml_autoencoder_recon, ml_pca_recon, ml_lgbm_supervised, pattern_unseen_template, pattern_rare_transitions, rule_hdfs_replica_deviation.  
+  *Evidence snippet:* `PendingReplicationMonitor timed out block blk_6180515937140679205`
+- **`hdfs:entity:blk_-3485016275685568251`** (`dfs.FSNamesystem` | `CRITICAL` | score `0.9981` | `abnormal_sequence`): [HDFS | CRITICAL | score=0.998] Unit hdfs:entity:blk_-3485016275685568251 flagged as abnormal_sequence (n_logs=17, n_error=0, n_new_templates=1). Lead signal: ml_lgbm_supervised observed=1.000 vs training baseline=0.000. Fired detectors (11): stat_template_jsd, ml_iforest_counts, ml_ecod_counts, ml_hbos_counts, ml_lof_counts, ml_autoencoder_recon, ml_pca_recon, ml_lgbm_supervised, pattern_unseen_template, pattern_rare_transitions, rule_hdfs_replica_deviation.  
+  *Evidence snippet:* `PendingReplicationMonitor timed out block blk_-3485016275685568251`
+- **`hdfs:entity:blk_6821228329171782981`** (`dfs.FSNamesystem` | `CRITICAL` | score `0.9981` | `abnormal_sequence`): [HDFS | CRITICAL | score=0.998] Unit hdfs:entity:blk_6821228329171782981 flagged as abnormal_sequence (n_logs=17, n_error=0, n_new_templates=1). Lead signal: ml_lgbm_supervised observed=1.000 vs training baseline=0.000. Fired detectors (11): stat_template_jsd, ml_iforest_counts, ml_ecod_counts, ml_hbos_counts, ml_lof_counts, ml_autoencoder_recon, ml_pca_recon, ml_lgbm_supervised, pattern_unseen_template, pattern_rare_transitions, rule_hdfs_replica_deviation.  
+  *Evidence snippet:* `PendingReplicationMonitor timed out block blk_6821228329171782981`
+- **`hdfs:entity:blk_-2667098508999319871`** (`dfs.DataNode$DataXceiver` | `CRITICAL` | score `0.9970` | `repeated_failure`): [HDFS | CRITICAL | score=0.997] Unit hdfs:entity:blk_-2667098508999319871 flagged as repeated_failure (n_logs=13, n_error=0, n_new_templates=1). Lead signal: ml_pca_recon observed=39.970 vs training baseline=0.043. Fired detectors (11): stat_template_jsd, ml_ecod_counts, ml_hbos_counts, ml_lof_counts, ml_autoencoder_recon, ml_pca_recon, ml_lgbm_supervised, pattern_unseen_template, pattern_rare_transitions, rule_hdfs_exception_templates, rule_hdfs_replica_deviation. Critical domain rule override applied.  
+  *Evidence snippet:* `writeBlock blk_-2667098508999319871 received exception java.net.SocketTimeoutException: 60000 millis timeout while waiting for channel to be ready for read. ch `
+- **`hdfs:entity:blk_6433457870339981231`** (`dfs.FSNamesystem` | `CRITICAL` | score `0.9950` | `repeated_failure`): [HDFS | CRITICAL | score=0.995] Unit hdfs:entity:blk_6433457870339981231 flagged as repeated_failure (n_logs=20, n_error=0, n_new_templates=0). Lead signal: ml_lgbm_supervised observed=1.000 vs training baseline=0.000. Fired detectors (5): ml_lof_counts, ml_autoencoder_recon, ml_lgbm_supervised, pattern_rare_transitions, rule_hdfs_exception_templates. Critical domain rule override applied.  
   *Evidence snippet:* `Unexpected error trying to delete block blk_6433457870339981231. BlockInfo not found in volumeMap.`
-- **`hdfs:entity:blk_8198176738685442793`** (`dfs.FSNamesystem` | `CRITICAL` | score `0.9950` | `repeated_failure`): [HDFS | CRITICAL | score=0.995] Unit hdfs:entity:blk_8198176738685442793 flagged as repeated_failure (n_logs=20, n_error=0, n_new_templates=0). Lead signal: rule_hdfs_exception_templates observed=1.000 vs training baseline=0.000. Fired detectors (2): pattern_rare_transitions, rule_hdfs_exception_templates. Critical domain rule override applied.  
-  *Evidence snippet:* `Unexpected error trying to delete block blk_8198176738685442793. BlockInfo not found in volumeMap.`
-- **`hdfs:entity:blk_6395657248058709375`** (`dfs.FSNamesystem` | `CRITICAL` | score `0.9950` | `repeated_failure`): [HDFS | CRITICAL | score=0.995] Unit hdfs:entity:blk_6395657248058709375 flagged as repeated_failure (n_logs=20, n_error=0, n_new_templates=0). Lead signal: rule_hdfs_exception_templates observed=1.000 vs training baseline=0.000. Fired detectors (2): pattern_rare_transitions, rule_hdfs_exception_templates. Critical domain rule override applied.  
-  *Evidence snippet:* `Unexpected error trying to delete block blk_6395657248058709375. BlockInfo not found in volumeMap.`
-- **`hdfs:entity:blk_1304146096147655717`** (`dfs.DataNode$DataXceiver` | `CRITICAL` | score `0.9950` | `repeated_failure`): [HDFS | CRITICAL | score=0.995] Unit hdfs:entity:blk_1304146096147655717 flagged as repeated_failure (n_logs=4, n_error=0, n_new_templates=0). Lead signal: stat_template_jsd observed=0.814 vs training baseline=0.255. Fired detectors (6): stat_zscore_unit_length, stat_template_jsd, ml_pca_recon, pattern_rare_transitions, rule_hdfs_exception_templates, rule_hdfs_replica_deviation. Critical domain rule override applied.  
-  *Evidence snippet:* `writeBlock blk_1304146096147655717 received exception java.io.IOException: Could not read from stream`
-- **`hdfs:entity:blk_6733502670823678822`** (`dfs.FSNamesystem` | `CRITICAL` | score `0.9950` | `repeated_failure`): [HDFS | CRITICAL | score=0.995] Unit hdfs:entity:blk_6733502670823678822 flagged as repeated_failure (n_logs=20, n_error=0, n_new_templates=0). Lead signal: rule_hdfs_exception_templates observed=1.000 vs training baseline=0.000. Fired detectors (2): pattern_rare_transitions, rule_hdfs_exception_templates. Critical domain rule override applied.  
-  *Evidence snippet:* `Unexpected error trying to delete block blk_6733502670823678822. BlockInfo not found in volumeMap.`
 
 ### OPENSTACK
 **Early Risk Indicators:** VM spawn/build latency spikes above the 20.4s baseline (up to 51.6s), prolonged VM lifecycle durations (>44s median), and incomplete VM start-without-spawn sequences signal degraded hypervisor/compute behavior.
@@ -132,22 +132,22 @@
 
 | Service / Component | Flagged Anomalies | Share | Critical | High | Max Score | Dominant Category |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
-| `nova-compute:nova.compute.manager` | 34 | 72.3% | 0 | 34 | 0.8546 | `abnormal_sequence` |
+| `nova-compute:nova.compute.manager` | 34 | 72.3% | 0 | 34 | 0.8548 | `other` |
 | `nova-api:nova.osapi_compute.wsgi.server` | 10 | 21.3% | 9 | 1 | 0.9950 | `abnormal_sequence` |
 | `nova-compute:nova.compute.claims` | 2 | 4.3% | 1 | 1 | 0.9950 | `abnormal_sequence` |
 | `nova-compute:nova.virt.libvirt.imagecache` | 1 | 2.1% | 1 | 0 | 0.9950 | `abnormal_sequence` |
 
 **Top 5 Highlighted Anomalies (with Evidence):**
 
-- **`openstack:entity:657e9e59-0d1a-4043-b413-5f8912e6fecb`** (`nova-compute:nova.compute.manager` | `HIGH` | score `0.8331` | `abnormal_sequence`): [OPENSTACK | HIGH | score=0.833] Unit openstack:entity:657e9e59-0d1a-4043-b413-5f8912e6fecb flagged as abnormal_sequence (n_logs=27, n_error=0, n_new_templates=0). Lead signal: ml_iforest_counts observed=0.177 vs training baseline=-0.122. Fired detectors (4): stat_zscore_value_max, ml_iforest_counts, ml_pca_recon, rule_openstack_extreme_latency.  
+- **`openstack:entity:657e9e59-0d1a-4043-b413-5f8912e6fecb`** (`nova-compute:nova.compute.manager` | `HIGH` | score `0.8336` | `abnormal_sequence`): [OPENSTACK | HIGH | score=0.834] Unit openstack:entity:657e9e59-0d1a-4043-b413-5f8912e6fecb flagged as abnormal_sequence (n_logs=27, n_error=0, n_new_templates=0). Lead signal: ml_iforest_counts observed=0.177 vs training baseline=-0.122. Fired detectors (8): stat_zscore_value_max, ml_iforest_counts, ml_ecod_counts, ml_hbos_counts, ml_lof_counts, ml_autoencoder_recon, ml_pca_recon, rule_openstack_extreme_latency.  
   *Evidence snippet:* `[instance: 657e9e59-0d1a-4043-b413-5f8912e6fecb] Took 22.68 seconds to build instance.`
-- **`openstack:entity:748f18b4-88e3-4b60-822a-f2b25fac50b2`** (`nova-compute:nova.compute.manager` | `HIGH` | score `0.8200` | `abnormal_sequence`): [OPENSTACK | HIGH | score=0.820] Unit openstack:entity:748f18b4-88e3-4b60-822a-f2b25fac50b2 flagged as abnormal_sequence (n_logs=27, n_error=0, n_new_templates=0). Lead signal: ml_iforest_counts observed=0.136 vs training baseline=-0.122. Fired detectors (2): stat_iqr_duration, ml_iforest_counts.  
+- **`openstack:entity:748f18b4-88e3-4b60-822a-f2b25fac50b2`** (`nova-compute:nova.compute.manager` | `HIGH` | score `0.8246` | `abnormal_sequence`): [OPENSTACK | HIGH | score=0.825] Unit openstack:entity:748f18b4-88e3-4b60-822a-f2b25fac50b2 flagged as abnormal_sequence (n_logs=27, n_error=0, n_new_templates=0). Lead signal: ml_iforest_counts observed=0.136 vs training baseline=-0.122. Fired detectors (6): stat_iqr_duration, ml_iforest_counts, ml_ecod_counts, ml_hbos_counts, ml_lof_counts, ml_autoencoder_recon.  
   *Evidence snippet:* `[instance: 748f18b4-88e3-4b60-822a-f2b25fac50b2] Took 21.99 seconds to build instance.`
-- **`openstack:entity:9f9aa39d-178d-4d17-9d1a-9632f2f33055`** (`nova-compute:nova.compute.manager` | `HIGH` | score `0.7669` | `abnormal_sequence`): [OPENSTACK | HIGH | score=0.767] Unit openstack:entity:9f9aa39d-178d-4d17-9d1a-9632f2f33055 flagged as abnormal_sequence (n_logs=29, n_error=0, n_new_templates=0). Lead signal: pattern_rare_transitions observed=6.552 vs training baseline=1.136.  
+- **`openstack:entity:9f9aa39d-178d-4d17-9d1a-9632f2f33055`** (`nova-compute:nova.compute.manager` | `HIGH` | score `0.7687` | `other`): [OPENSTACK | HIGH | score=0.769] Unit openstack:entity:9f9aa39d-178d-4d17-9d1a-9632f2f33055 flagged as other (n_logs=29, n_error=0, n_new_templates=0). Lead signal: ml_hbos_counts observed=200.460 vs training baseline=196.737.  
   *Evidence snippet:* `[instance: 9f9aa39d-178d-4d17-9d1a-9632f2f33055] Took 21.41 seconds to build instance.`
-- **`openstack:entity:2ba39df0-2723-4431-a4c9-b3335298f0be`** (`nova-compute:nova.compute.manager` | `HIGH` | score `0.7600` | `abnormal_sequence`): [OPENSTACK | HIGH | score=0.760] Unit openstack:entity:2ba39df0-2723-4431-a4c9-b3335298f0be flagged as abnormal_sequence (n_logs=29, n_error=0, n_new_templates=0). Lead signal: pattern_rare_transitions observed=6.552 vs training baseline=1.136.  
+- **`openstack:entity:2ba39df0-2723-4431-a4c9-b3335298f0be`** (`nova-compute:nova.compute.manager` | `HIGH` | score `0.7632` | `other`): [OPENSTACK | HIGH | score=0.763] Unit openstack:entity:2ba39df0-2723-4431-a4c9-b3335298f0be flagged as other (n_logs=29, n_error=0, n_new_templates=0). Lead signal: ml_hbos_counts observed=200.460 vs training baseline=196.737.  
   *Evidence snippet:* `[instance: 2ba39df0-2723-4431-a4c9-b3335298f0be] Took 21.08 seconds to build instance.`
-- **`openstack:window:2017-05-16T03:15:00`** (`nova-api:nova.osapi_compute.wsgi.server` | `CRITICAL` | score `0.9950` | `abnormal_sequence`): [OPENSTACK | CRITICAL | score=0.995] Unit openstack:window:2017-05-16T03:15:00 flagged as abnormal_sequence (n_logs=487, n_error=24, n_new_templates=0). Lead signal: rule_openstack_lifecycle_or_error observed=5.000 vs training baseline=0.000. Fired detectors (2): stat_template_jsd, rule_openstack_lifecycle_or_error. Critical domain rule override applied.  
+- **`openstack:window:2017-05-16T03:15:00`** (`nova-api:nova.osapi_compute.wsgi.server` | `CRITICAL` | score `0.9950` | `abnormal_sequence`): [OPENSTACK | CRITICAL | score=0.995] Unit openstack:window:2017-05-16T03:15:00 flagged as abnormal_sequence (n_logs=487, n_error=24, n_new_templates=0). Lead signal: rule_openstack_lifecycle_or_error observed=5.000 vs training baseline=0.000. Fired detectors (4): stat_template_jsd, ml_ecod_counts, ml_hbos_counts, rule_openstack_lifecycle_or_error. Critical domain rule override applied.  
   *Evidence snippet:* `Error during ComputeManager._run_image_cache_manager_pass`
 
 ### APACHE
@@ -157,19 +157,19 @@
 
 | Service / Component | Flagged Anomalies | Share | Critical | High | Max Score | Dominant Category |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
-| `httpd` | 241 | 100.0% | 191 | 50 | 0.9950 | `repeated_failure` |
+| `httpd` | 302 | 100.0% | 191 | 111 | 0.9950 | `repeated_failure` |
 
 **Top 5 Highlighted Anomalies (with Evidence):**
 
-- **`apache:window:2006-01-26T12:00:00`** (`httpd` | `CRITICAL` | score `0.9950` | `repeated_failure`): [APACHE | CRITICAL | score=0.995] Unit apache:window:2006-01-26T12:00:00 flagged as repeated_failure (n_logs=115, n_error=9, n_new_templates=0). Lead signal: ml_iforest_counts observed=0.301 vs training baseline=-0.197. Fired detectors (5): stat_iqr_volume, stat_template_jsd, ml_iforest_counts, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied.  
+- **`apache:window:2006-01-26T12:00:00`** (`httpd` | `CRITICAL` | score `0.9950` | `repeated_failure`): [APACHE | CRITICAL | score=0.995] Unit apache:window:2006-01-26T12:00:00 flagged as repeated_failure (n_logs=115, n_error=9, n_new_templates=0). Lead signal: ml_iforest_counts observed=0.301 vs training baseline=-0.197. Fired detectors (9): stat_iqr_volume, stat_template_jsd, ml_iforest_counts, ml_ecod_counts, ml_hbos_counts, ml_autoencoder_recon, ml_hw_ewma_residual, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied.  
   *Evidence snippet:* `env.createBean2(): Factory error creating channel.jni:jni ( channel.jni, jni)`
-- **`apache:window:2006-02-20T04:00:00`** (`httpd` | `HIGH` | score `0.8672` | `frequency_spike`): [APACHE | HIGH | score=0.867] Unit apache:window:2006-02-20T04:00:00 flagged as frequency_spike (n_logs=214, n_error=130, n_new_templates=0). Lead signal: stat_iqr_volume observed=214.000 vs training baseline=1.000. Fired detectors (5): stat_iqr_volume, stat_zscore_error_count, ml_iforest_counts, pattern_rare_template_burst, rule_apache_error_burst.  
+- **`apache:window:2006-01-27T11:00:00`** (`httpd` | `HIGH` | score `0.8687` | `unseen_pattern`): [APACHE | HIGH | score=0.869] Unit apache:window:2006-01-27T11:00:00 flagged as unseen_pattern (n_logs=8, n_error=8, n_new_templates=1). Lead signal: stat_template_jsd observed=1.000 vs training baseline=0.665. Fired detectors (3): stat_template_jsd, pattern_unseen_template, pattern_rare_template_burst.  
+  *Evidence snippet:* `[client 202.143.128.18] client sent HTTP/1.1 request without hostname (see RFC2616 section 14.23): /`
+- **`apache:window:2006-02-20T04:00:00`** (`httpd` | `HIGH` | score `0.8624` | `frequency_spike`): [APACHE | HIGH | score=0.862] Unit apache:window:2006-02-20T04:00:00 flagged as frequency_spike (n_logs=214, n_error=130, n_new_templates=0). Lead signal: stat_iqr_volume observed=214.000 vs training baseline=1.000. Fired detectors (9): stat_iqr_volume, stat_zscore_error_count, ml_iforest_counts, ml_ecod_counts, ml_hbos_counts, ml_autoencoder_recon, ml_mahalanobis_mcd, pattern_rare_template_burst, rule_apache_error_burst.  
   *Evidence snippet:* `[client 222.66.5.9] File does not exist: /var/www/html/awstats/awstats.pl`
-- **`apache:window:2006-01-24T20:00:00`** (`httpd` | `HIGH` | score `0.8666` | `frequency_spike`): [APACHE | HIGH | score=0.867] Unit apache:window:2006-01-24T20:00:00 flagged as frequency_spike (n_logs=203, n_error=84, n_new_templates=0). Lead signal: stat_iqr_volume observed=203.000 vs training baseline=1.000. Fired detectors (6): stat_iqr_volume, stat_zscore_error_count, stat_template_jsd, ml_iforest_counts, pattern_rare_template_burst, rule_apache_error_burst.  
+- **`apache:window:2006-01-24T20:00:00`** (`httpd` | `HIGH` | score `0.8624` | `frequency_spike`): [APACHE | HIGH | score=0.862] Unit apache:window:2006-01-24T20:00:00 flagged as frequency_spike (n_logs=203, n_error=84, n_new_templates=0). Lead signal: stat_iqr_volume observed=203.000 vs training baseline=1.000. Fired detectors (10): stat_iqr_volume, stat_zscore_error_count, stat_template_jsd, ml_iforest_counts, ml_ecod_counts, ml_autoencoder_recon, ml_mahalanobis_mcd, ml_hw_ewma_residual, pattern_rare_template_burst, rule_apache_error_burst.  
   *Evidence snippet:* `jk2_init() Can't find child 452 in scoreboard`
-- **`apache:window:2006-02-20T05:00:00`** (`httpd` | `HIGH` | score `0.8654` | `frequency_spike`): [APACHE | HIGH | score=0.865] Unit apache:window:2006-02-20T05:00:00 flagged as frequency_spike (n_logs=187, n_error=41, n_new_templates=0). Lead signal: pattern_rare_template_burst observed=26.590 vs training baseline=0.096. Fired detectors (5): stat_iqr_volume, stat_zscore_error_count, stat_template_jsd, ml_iforest_counts, pattern_rare_template_burst.  
-  *Evidence snippet:* `jk2_init() Can't find child 5533 in scoreboard`
-- **`apache:window:2006-02-10T07:00:00`** (`httpd` | `HIGH` | score `0.8610` | `frequency_spike`): [APACHE | HIGH | score=0.861] Unit apache:window:2006-02-10T07:00:00 flagged as frequency_spike (n_logs=210, n_error=150, n_new_templates=0). Lead signal: pattern_rare_template_burst observed=29.423 vs training baseline=0.096. Fired detectors (5): stat_rolling_zscore_volume, stat_iqr_volume, stat_zscore_error_count, pattern_rare_template_burst, rule_apache_error_burst.  
+- **`apache:window:2006-02-10T07:00:00`** (`httpd` | `HIGH` | score `0.8618` | `frequency_spike`): [APACHE | HIGH | score=0.862] Unit apache:window:2006-02-10T07:00:00 flagged as frequency_spike (n_logs=210, n_error=150, n_new_templates=0). Lead signal: pattern_rare_template_burst observed=29.423 vs training baseline=0.096. Fired detectors (6): stat_rolling_zscore_volume, stat_iqr_volume, stat_zscore_error_count, ml_mahalanobis_mcd, pattern_rare_template_burst, rule_apache_error_burst.  
   *Evidence snippet:* `[client 66.132.131.11] File does not exist: /var/www/html/mambo`
 
 ### LINUX
@@ -179,10 +179,11 @@
 
 | Service / Component | Flagged Anomalies | Share | Critical | High | Max Score | Dominant Category |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
-| `sshd(pam_unix)` | 9 | 50.0% | 9 | 0 | 0.9950 | `security_pattern` |
-| `rpc.statd` | 5 | 27.8% | 5 | 0 | 0.9950 | `security_pattern` |
-| `kernel` | 3 | 16.7% | 1 | 2 | 0.9950 | `unseen_pattern` |
-| `ftpd` | 1 | 5.6% | 1 | 0 | 0.9950 | `security_pattern` |
+| `sshd(pam_unix)` | 9 | 45.0% | 9 | 0 | 0.9950 | `security_pattern` |
+| `rpc.statd` | 5 | 25.0% | 5 | 0 | 0.9950 | `security_pattern` |
+| `kernel` | 4 | 20.0% | 1 | 3 | 0.9950 | `unseen_pattern` |
+| `ftpd` | 1 | 5.0% | 1 | 0 | 0.9950 | `security_pattern` |
+| `klogind` | 1 | 5.0% | 0 | 1 | 0.8368 | `unseen_pattern` |
 
 **Top 5 Highlighted Anomalies (with Evidence):**
 

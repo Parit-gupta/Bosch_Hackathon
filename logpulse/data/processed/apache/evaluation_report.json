@@ -1,18 +1,19 @@
 {
   "dataset_name": "apache",
-  "duration_s": 4.2,
+  "duration_s": 27.0,
   "fusion_mode": "untuned_rank_average",
-  "fusion_version": "v1_untuned_rank_avg",
+  "fusion_version": "v2_untuned_rank_avg",
   "fusion_weights": {
     "statistical": 0.25,
     "ml": 0.25,
     "pattern": 0.25,
     "rule": 0.25
   },
-  "operating_threshold": 0.85,
+  "stacking_meta": null,
+  "operating_threshold": 0.8032,
   "risk_cutoffs": {
-    "medium": 0.73,
-    "high": 0.85,
+    "medium": 0.6832,
+    "high": 0.8032,
     "critical": 0.985
   },
   "documented_rules": [
@@ -33,41 +34,334 @@
       "expected_false_alarm_behaviour": "<0.5% FPR on normal baseline; fires on genuine worker-pool meltdowns."
     }
   ],
+  "ml_detector_metadata": {
+    "ml_iforest_counts": {
+      "supervised": false
+    },
+    "ml_ecod_counts": {
+      "supervised": false,
+      "subsample_max": 50000
+    },
+    "ml_hbos_counts": {
+      "supervised": false,
+      "n_bins": 10,
+      "subsample_max": 50000
+    },
+    "ml_lof_counts": {
+      "supervised": false,
+      "n_neighbors": 20,
+      "subsample_max": 50000
+    },
+    "ml_autoencoder_recon": {
+      "supervised": false,
+      "fit_scope": "all_train_units_unsupervised",
+      "subsample_max": 50000
+    },
+    "ml_mahalanobis_mcd": {
+      "supervised": false,
+      "support_fraction": 0.75
+    },
+    "ml_hw_ewma_residual": {
+      "supervised": false,
+      "seasonal_period_volume": null,
+      "volume_reason": "no_strong_daily_cycle(train_acf24=0.025<0.25)_using_ewma",
+      "volume_state": {
+        "seasonal_period": null,
+        "alpha": 0.3,
+        "gamma": 0.2,
+        "final_level": 3.6696608928084222,
+        "final_season": null,
+        "resid_scale": 38.82798300351407
+      },
+      "seasonal_period_error_rate": null,
+      "error_reason": "no_strong_daily_cycle(train_acf24=-0.021<0.25)_using_ewma",
+      "error_state": {
+        "seasonal_period": null,
+        "alpha": 0.3,
+        "gamma": 0.2,
+        "final_level": 0.9935492527881871,
+        "final_season": null,
+        "resid_scale": 0.0916744697827697
+      }
+    }
+  },
+  "ml_ablation_and_selection": {
+    "selection_split": "validation_stability_and_correlation_only",
+    "ml_models_alone_val": {
+      "ml_iforest_counts": {
+        "supervised": false,
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.0783,
+        "stability_drift": 0.0584,
+        "val_p95": 0.9889
+      },
+      "ml_ecod_counts": {
+        "supervised": false,
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.0696,
+        "stability_drift": 0.0497,
+        "val_p95": 0.9812
+      },
+      "ml_hbos_counts": {
+        "supervised": false,
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.0609,
+        "stability_drift": 0.0411,
+        "val_p95": 0.9812
+      },
+      "ml_lof_counts": {
+        "supervised": false,
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.0725,
+        "stability_drift": 0.0526,
+        "val_p95": 0.9937
+      },
+      "ml_autoencoder_recon": {
+        "supervised": false,
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.2551,
+        "stability_drift": 0.2353,
+        "val_p95": 0.9947
+      },
+      "ml_mahalanobis_mcd": {
+        "supervised": false,
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.3565,
+        "stability_drift": 0.3367,
+        "val_p95": 0.9957
+      },
+      "ml_hw_ewma_residual": {
+        "supervised": false,
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.0841,
+        "stability_drift": 0.0642,
+        "val_p95": 0.9872
+      }
+    },
+    "family_alone_val": {
+      "statistical": {
+        "train_alert_rate": 0.0387,
+        "val_alert_rate": 0.1855,
+        "stability_drift": 0.1468,
+        "val_p95": 0.9733
+      },
+      "ml": {
+        "train_alert_rate": 0.0855,
+        "val_alert_rate": 0.4942,
+        "stability_drift": 0.4087,
+        "val_p95": 0.9761
+      },
+      "pattern": {
+        "train_alert_rate": 0.0,
+        "val_alert_rate": 0.0043,
+        "stability_drift": 0.0043,
+        "val_p95": 0.4969
+      },
+      "rule": {
+        "train_alert_rate": 0.1387,
+        "val_alert_rate": 0.5,
+        "stability_drift": 0.3613,
+        "val_p95": 0.999
+      }
+    },
+    "selection_table": [
+      {
+        "model": "ml_iforest_counts",
+        "supervised": false,
+        "kept": true,
+        "reason": "Baseline v1 detector preserved.",
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.0783,
+        "stability_drift": 0.0584,
+        "val_p95": 0.9889,
+        "max_corr_with_kept": 0.0
+      },
+      {
+        "model": "ml_hbos_counts",
+        "supervised": false,
+        "kept": true,
+        "reason": "Kept: stable across train/val (drift=0.2681, val_alert_rate=0.2884); max_corr=0.934.",
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.0609,
+        "stability_drift": 0.0411,
+        "val_p95": 0.9812,
+        "max_corr_with_kept": 0.9336
+      },
+      {
+        "model": "ml_ecod_counts",
+        "supervised": false,
+        "kept": false,
+        "reason": "Dropped: validation correlation r=1.000 > 0.95 with ml_iforest_counts.",
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.0696,
+        "stability_drift": 0.0497,
+        "val_p95": 0.9812,
+        "max_corr_with_kept": 0.9997
+      },
+      {
+        "model": "ml_lof_counts",
+        "supervised": false,
+        "kept": true,
+        "reason": "Kept: stable across train/val (drift=0.2811, val_alert_rate=0.3014); max_corr=0.888.",
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.0725,
+        "stability_drift": 0.0526,
+        "val_p95": 0.9937,
+        "max_corr_with_kept": 0.8876
+      },
+      {
+        "model": "ml_hw_ewma_residual",
+        "supervised": false,
+        "kept": true,
+        "reason": "Kept: stable across train/val (drift=0.2768, val_alert_rate=0.2971); max_corr=0.333.",
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.0841,
+        "stability_drift": 0.0642,
+        "val_p95": 0.9872,
+        "max_corr_with_kept": 0.3328
+      },
+      {
+        "model": "ml_autoencoder_recon",
+        "supervised": false,
+        "kept": false,
+        "reason": "Dropped: validation correlation r=0.988 > 0.95 with ml_iforest_counts.",
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.2551,
+        "stability_drift": 0.2353,
+        "val_p95": 0.9947,
+        "max_corr_with_kept": 0.9881
+      },
+      {
+        "model": "ml_mahalanobis_mcd",
+        "supervised": false,
+        "kept": false,
+        "reason": "Dropped: validation correlation r=0.984 > 0.95 with ml_hbos_counts.",
+        "train_alert_rate": 0.0198,
+        "val_alert_rate": 0.3565,
+        "stability_drift": 0.3367,
+        "val_p95": 0.9957,
+        "max_corr_with_kept": 0.9842
+      }
+    ],
+    "kept_ml_detectors": [
+      "ml_iforest_counts",
+      "ml_hbos_counts",
+      "ml_lof_counts",
+      "ml_hw_ewma_residual"
+    ],
+    "dropped_ml_detectors": [
+      "ml_ecod_counts",
+      "ml_autoencoder_recon",
+      "ml_mahalanobis_mcd"
+    ],
+    "pairwise_val_correlation": {
+      "ml_iforest_counts": {
+        "ml_iforest_counts": 1.0,
+        "ml_ecod_counts": 0.9997,
+        "ml_hbos_counts": 0.9336,
+        "ml_lof_counts": 0.8399,
+        "ml_autoencoder_recon": 0.9881,
+        "ml_mahalanobis_mcd": 0.8607,
+        "ml_hw_ewma_residual": 0.2955
+      },
+      "ml_ecod_counts": {
+        "ml_iforest_counts": 0.9997,
+        "ml_ecod_counts": 1.0,
+        "ml_hbos_counts": 0.9322,
+        "ml_lof_counts": 0.8357,
+        "ml_autoencoder_recon": 0.9889,
+        "ml_mahalanobis_mcd": 0.8585,
+        "ml_hw_ewma_residual": 0.2949
+      },
+      "ml_hbos_counts": {
+        "ml_iforest_counts": 0.9336,
+        "ml_ecod_counts": 0.9322,
+        "ml_hbos_counts": 1.0,
+        "ml_lof_counts": 0.8876,
+        "ml_autoencoder_recon": 0.9168,
+        "ml_mahalanobis_mcd": 0.9842,
+        "ml_hw_ewma_residual": 0.3259
+      },
+      "ml_lof_counts": {
+        "ml_iforest_counts": 0.8399,
+        "ml_ecod_counts": 0.8357,
+        "ml_hbos_counts": 0.8876,
+        "ml_lof_counts": 1.0,
+        "ml_autoencoder_recon": 0.8382,
+        "ml_mahalanobis_mcd": 0.8873,
+        "ml_hw_ewma_residual": 0.3328
+      },
+      "ml_autoencoder_recon": {
+        "ml_iforest_counts": 0.9881,
+        "ml_ecod_counts": 0.9889,
+        "ml_hbos_counts": 0.9168,
+        "ml_lof_counts": 0.8382,
+        "ml_autoencoder_recon": 1.0,
+        "ml_mahalanobis_mcd": 0.8444,
+        "ml_hw_ewma_residual": 0.292
+      },
+      "ml_mahalanobis_mcd": {
+        "ml_iforest_counts": 0.8607,
+        "ml_ecod_counts": 0.8585,
+        "ml_hbos_counts": 0.9842,
+        "ml_lof_counts": 0.8873,
+        "ml_autoencoder_recon": 0.8444,
+        "ml_mahalanobis_mcd": 1.0,
+        "ml_hw_ewma_residual": 0.3279
+      },
+      "ml_hw_ewma_residual": {
+        "ml_iforest_counts": 0.2955,
+        "ml_ecod_counts": 0.2949,
+        "ml_hbos_counts": 0.3259,
+        "ml_lof_counts": 0.3328,
+        "ml_autoencoder_recon": 0.292,
+        "ml_mahalanobis_mcd": 0.3279,
+        "ml_hw_ewma_residual": 1.0
+      }
+    }
+  },
+  "optional_lstm_note": "Skipped LSTM next-template model (PyTorch not installed; >30 min CPU training; Markov bigrams + MLP Autoencoder + LightGBM cover sequence & non-linear structure).",
+  "v1_vs_v2_comparison": {
+    "v1_flagged_anomalies_total": 241,
+    "v1_operating_threshold": 0.85,
+    "v2_flagged_anomalies_total": 302,
+    "v2_operating_threshold": 0.8032
+  },
   "anomaly_counts_by_risk": {
-    "high": 50,
-    "low": 2863,
-    "medium": 345,
+    "high": 111,
+    "low": 2790,
+    "medium": 357,
     "critical": 191
   },
-  "flagged_anomalies_total": 241,
-  "evidence_records_total": 723,
+  "flagged_anomalies_total": 302,
+  "evidence_records_total": 906,
   "temporal_stability": {
     "train": {
       "n_units": 2069,
-      "alert_count": 34,
-      "alert_rate": 0.01643,
-      "p50": 0.3149,
-      "p90": 0.7295,
-      "p95": 0.7905,
-      "p99": 0.8579
+      "alert_count": 42,
+      "alert_rate": 0.0203,
+      "p50": 0.2273,
+      "p90": 0.6996,
+      "p95": 0.7756,
+      "p99": 0.8379
     },
     "val": {
       "n_units": 690,
-      "alert_count": 194,
-      "alert_rate": 0.28116,
-      "p50": 0.6286,
+      "alert_count": 205,
+      "alert_rate": 0.2971,
+      "p50": 0.6435,
       "p90": 0.995,
       "p95": 0.995,
       "p99": 0.995
     },
     "test": {
       "n_units": 690,
-      "alert_count": 13,
-      "alert_rate": 0.01884,
-      "p50": 0.3149,
-      "p90": 0.8002,
-      "p95": 0.8112,
-      "p99": 0.859
+      "alert_count": 55,
+      "alert_rate": 0.07971,
+      "p50": 0.2665,
+      "p90": 0.796,
+      "p95": 0.8069,
+      "p99": 0.8602
     }
   },
   "label_level": "none",
@@ -85,55 +379,86 @@
   "top_20_review": [
     {
       "rank": 1,
-      "unit_id": "apache:window:2005-11-16T00:00:00",
+      "unit_id": "apache:window:2005-11-17T12:00:00",
       "split": "val",
-      "window_start": "2005-11-16 00:00:00",
+      "window_start": "2005-11-17 12:00:00",
       "entity_id": null,
       "service_or_component": "httpd",
-      "n_logs": 39,
-      "n_error": 12,
+      "n_logs": 457,
+      "n_error": 373,
       "n_new_templates": 0,
       "anomaly_score": 0.995,
       "risk_level": "critical",
-      "s_statistical": 0.9407,
-      "s_ml": 0.9758,
-      "s_pattern": 0.4874,
-      "s_rule": 0.9981,
-      "detection_methods": [
-        "stat_template_jsd",
-        "rule_apache_worker_fault"
-      ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-16T00:00:00 flagged as repeated_failure (n_logs=39, n_error=12, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=10.000 vs training baseline=5.000. Fired detectors (2): stat_template_jsd, rule_apache_worker_fault. Critical domain rule override applied."
-    },
-    {
-      "rank": 2,
-      "unit_id": "apache:window:2005-11-16T12:00:00",
-      "split": "val",
-      "window_start": "2005-11-16 12:00:00",
-      "entity_id": null,
-      "service_or_component": "httpd",
-      "n_logs": 331,
-      "n_error": 258,
-      "n_new_templates": 0,
-      "anomaly_score": 0.995,
-      "risk_level": "critical",
-      "s_statistical": 0.7552,
-      "s_ml": 0.9976,
-      "s_pattern": 0.4988,
-      "s_rule": 0.999,
+      "s_statistical": 0.757,
+      "s_ml": 0.9818,
+      "s_pattern": 0.4969,
+      "s_rule": 0.9995,
       "detection_methods": [
         "stat_rolling_zscore_volume",
         "stat_iqr_volume",
         "stat_zscore_error_count",
         "ml_iforest_counts",
+        "ml_ecod_counts",
+        "ml_hbos_counts",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
+        "ml_hw_ewma_residual",
         "pattern_rare_template_burst",
         "rule_apache_error_burst",
         "rule_apache_worker_fault"
       ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-16T12:00:00 flagged as repeated_failure (n_logs=331, n_error=258, n_new_templates=0). Lead signal: stat_zscore_error_count observed=258.000 vs training baseline=5.206. Fired detectors (7): stat_rolling_zscore_volume, stat_iqr_volume, stat_zscore_error_count, ml_iforest_counts, pattern_rare_template_burst, rule_apache_error_burst, rule_apache_worker_fault. Critical domain rule override applied."
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-17T12:00:00 flagged as repeated_failure (n_logs=457, n_error=373, n_new_templates=0). Lead signal: stat_zscore_error_count observed=373.000 vs training baseline=5.206. Fired detectors (12): stat_rolling_zscore_volume, stat_iqr_volume, stat_zscore_error_count, ml_iforest_counts, ml_ecod_counts, ml_hbos_counts, ml_autoencoder_recon, ml_mahalanobis_mcd, ml_hw_ewma_residual, pattern_rare_template_burst, rule_apache_error_burst, rule_apache_worker_fault. Critical domain rule override applied."
+    },
+    {
+      "rank": 2,
+      "unit_id": "apache:window:2005-11-23T00:00:00",
+      "split": "val",
+      "window_start": "2005-11-23 00:00:00",
+      "entity_id": null,
+      "service_or_component": "httpd",
+      "n_logs": 41,
+      "n_error": 15,
+      "n_new_templates": 0,
+      "anomaly_score": 0.995,
+      "risk_level": "critical",
+      "s_statistical": 0.7244,
+      "s_ml": 0.9218,
+      "s_pattern": 0.4882,
+      "s_rule": 0.999,
+      "detection_methods": [
+        "stat_template_jsd",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
+        "rule_apache_worker_fault"
+      ],
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-23T00:00:00 flagged as repeated_failure (n_logs=41, n_error=15, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=13.000 vs training baseline=5.000. Fired detectors (4): stat_template_jsd, ml_autoencoder_recon, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
     },
     {
       "rank": 3,
+      "unit_id": "apache:window:2005-12-05T22:00:00",
+      "split": "val",
+      "window_start": "2005-12-05 22:00:00",
+      "entity_id": null,
+      "service_or_component": "httpd",
+      "n_logs": 41,
+      "n_error": 14,
+      "n_new_templates": 0,
+      "anomaly_score": 0.995,
+      "risk_level": "critical",
+      "s_statistical": 0.7227,
+      "s_ml": 0.899,
+      "s_pattern": 0.4882,
+      "s_rule": 0.999,
+      "detection_methods": [
+        "stat_template_jsd",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
+        "rule_apache_worker_fault"
+      ],
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-05T22:00:00 flagged as repeated_failure (n_logs=41, n_error=14, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=13.000 vs training baseline=5.000. Fired detectors (4): stat_template_jsd, ml_autoencoder_recon, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
+    },
+    {
+      "rank": 4,
       "unit_id": "apache:window:2005-11-13T04:00:00",
       "split": "val",
       "window_start": "2005-11-13 04:00:00",
@@ -145,7 +470,7 @@
       "anomaly_score": 0.995,
       "risk_level": "critical",
       "s_statistical": 0.7611,
-      "s_ml": 0.9981,
+      "s_ml": 0.9804,
       "s_pattern": 0.493,
       "s_rule": 0.999,
       "detection_methods": [
@@ -153,355 +478,142 @@
         "stat_iqr_volume",
         "stat_zscore_error_count",
         "ml_iforest_counts",
+        "ml_ecod_counts",
+        "ml_hbos_counts",
+        "ml_autoencoder_recon",
+        "ml_hw_ewma_residual",
         "pattern_rare_template_burst",
         "rule_apache_worker_fault"
       ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-13T04:00:00 flagged as repeated_failure (n_logs=84, n_error=38, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=13.000 vs training baseline=5.000. Fired detectors (6): stat_rolling_zscore_volume, stat_iqr_volume, stat_zscore_error_count, ml_iforest_counts, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
-    },
-    {
-      "rank": 4,
-      "unit_id": "apache:window:2005-12-03T11:00:00",
-      "split": "val",
-      "window_start": "2005-12-03 11:00:00",
-      "entity_id": null,
-      "service_or_component": "httpd",
-      "n_logs": 135,
-      "n_error": 38,
-      "n_new_templates": 0,
-      "anomaly_score": 0.995,
-      "risk_level": "critical",
-      "s_statistical": 0.9882,
-      "s_ml": 0.9763,
-      "s_pattern": 0.4947,
-      "s_rule": 0.999,
-      "detection_methods": [
-        "stat_iqr_volume",
-        "stat_zscore_error_count",
-        "stat_template_jsd",
-        "pattern_rare_template_burst",
-        "rule_apache_worker_fault"
-      ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-03T11:00:00 flagged as repeated_failure (n_logs=135, n_error=38, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=37.000 vs training baseline=5.000. Fired detectors (5): stat_iqr_volume, stat_zscore_error_count, stat_template_jsd, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-13T04:00:00 flagged as repeated_failure (n_logs=84, n_error=38, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=13.000 vs training baseline=5.000. Fired detectors (10): stat_rolling_zscore_volume, stat_iqr_volume, stat_zscore_error_count, ml_iforest_counts, ml_ecod_counts, ml_hbos_counts, ml_autoencoder_recon, ml_hw_ewma_residual, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
     },
     {
       "rank": 5,
-      "unit_id": "apache:window:2005-12-03T09:00:00",
+      "unit_id": "apache:window:2005-11-23T01:00:00",
       "split": "val",
-      "window_start": "2005-12-03 09:00:00",
+      "window_start": "2005-11-23 01:00:00",
       "entity_id": null,
       "service_or_component": "httpd",
-      "n_logs": 66,
-      "n_error": 22,
+      "n_logs": 38,
+      "n_error": 14,
       "n_new_templates": 0,
       "anomaly_score": 0.995,
       "risk_level": "critical",
-      "s_statistical": 0.9674,
-      "s_ml": 0.9758,
-      "s_pattern": 0.4908,
-      "s_rule": 0.999,
-      "detection_methods": [
-        "stat_iqr_volume",
-        "stat_template_jsd",
-        "pattern_rare_template_burst",
-        "rule_apache_worker_fault"
-      ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-03T09:00:00 flagged as repeated_failure (n_logs=66, n_error=22, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=21.000 vs training baseline=5.000. Fired detectors (4): stat_iqr_volume, stat_template_jsd, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
-    },
-    {
-      "rank": 6,
-      "unit_id": "apache:window:2005-12-03T08:00:00",
-      "split": "val",
-      "window_start": "2005-12-03 08:00:00",
-      "entity_id": null,
-      "service_or_component": "httpd",
-      "n_logs": 36,
-      "n_error": 10,
-      "n_new_templates": 0,
-      "anomaly_score": 0.995,
-      "risk_level": "critical",
-      "s_statistical": 0.9393,
-      "s_ml": 0.9754,
+      "s_statistical": 0.7214,
+      "s_ml": 0.8979,
       "s_pattern": 0.4874,
       "s_rule": 0.9981,
       "detection_methods": [
         "stat_template_jsd",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
         "rule_apache_worker_fault"
       ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-03T08:00:00 flagged as repeated_failure (n_logs=36, n_error=10, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=10.000 vs training baseline=5.000. Fired detectors (2): stat_template_jsd, rule_apache_worker_fault. Critical domain rule override applied."
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-23T01:00:00 flagged as repeated_failure (n_logs=38, n_error=14, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=12.000 vs training baseline=5.000. Fired detectors (4): stat_template_jsd, ml_autoencoder_recon, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
+    },
+    {
+      "rank": 6,
+      "unit_id": "apache:window:2005-12-05T21:00:00",
+      "split": "val",
+      "window_start": "2005-12-05 21:00:00",
+      "entity_id": null,
+      "service_or_component": "httpd",
+      "n_logs": 40,
+      "n_error": 14,
+      "n_new_templates": 0,
+      "anomaly_score": 0.995,
+      "risk_level": "critical",
+      "s_statistical": 0.7225,
+      "s_ml": 0.9174,
+      "s_pattern": 0.4882,
+      "s_rule": 0.999,
+      "detection_methods": [
+        "stat_template_jsd",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
+        "rule_apache_worker_fault"
+      ],
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-05T21:00:00 flagged as repeated_failure (n_logs=40, n_error=14, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=13.000 vs training baseline=5.000. Fired detectors (4): stat_template_jsd, ml_autoencoder_recon, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
     },
     {
       "rank": 7,
-      "unit_id": "apache:window:2005-12-03T07:00:00",
+      "unit_id": "apache:window:2005-12-05T19:00:00",
       "split": "val",
-      "window_start": "2005-12-03 07:00:00",
+      "window_start": "2005-12-05 19:00:00",
       "entity_id": null,
       "service_or_component": "httpd",
-      "n_logs": 27,
-      "n_error": 9,
+      "n_logs": 50,
+      "n_error": 20,
       "n_new_templates": 0,
       "anomaly_score": 0.995,
       "risk_level": "critical",
-      "s_statistical": 0.7113,
-      "s_ml": 0.9754,
-      "s_pattern": 0.4855,
-      "s_rule": 0.9981,
+      "s_statistical": 0.7278,
+      "s_ml": 0.943,
+      "s_pattern": 0.4882,
+      "s_rule": 0.999,
       "detection_methods": [
         "stat_template_jsd",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
         "rule_apache_worker_fault"
       ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-03T07:00:00 flagged as repeated_failure (n_logs=27, n_error=9, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=9.000 vs training baseline=5.000. Fired detectors (2): stat_template_jsd, rule_apache_worker_fault. Critical domain rule override applied."
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-05T19:00:00 flagged as repeated_failure (n_logs=50, n_error=20, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=13.000 vs training baseline=5.000. Fired detectors (4): stat_template_jsd, ml_autoencoder_recon, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
     },
     {
       "rank": 8,
-      "unit_id": "apache:window:2005-12-03T05:00:00",
+      "unit_id": "apache:window:2005-12-05T18:00:00",
       "split": "val",
-      "window_start": "2005-12-03 05:00:00",
+      "window_start": "2005-12-05 18:00:00",
       "entity_id": null,
       "service_or_component": "httpd",
-      "n_logs": 96,
-      "n_error": 25,
+      "n_logs": 55,
+      "n_error": 18,
       "n_new_templates": 0,
       "anomaly_score": 0.995,
       "risk_level": "critical",
-      "s_statistical": 0.9814,
-      "s_ml": 0.9763,
-      "s_pattern": 0.4942,
+      "s_statistical": 0.7296,
+      "s_ml": 0.8371,
+      "s_pattern": 0.4903,
       "s_rule": 0.999,
       "detection_methods": [
         "stat_iqr_volume",
         "stat_template_jsd",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
         "pattern_rare_template_burst",
         "rule_apache_worker_fault"
       ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-03T05:00:00 flagged as repeated_failure (n_logs=96, n_error=25, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=25.000 vs training baseline=5.000. Fired detectors (4): stat_iqr_volume, stat_template_jsd, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-05T18:00:00 flagged as repeated_failure (n_logs=55, n_error=18, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=18.000 vs training baseline=5.000. Fired detectors (6): stat_iqr_volume, stat_template_jsd, ml_autoencoder_recon, ml_mahalanobis_mcd, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
     },
     {
       "rank": 9,
-      "unit_id": "apache:window:2005-12-03T12:00:00",
+      "unit_id": "apache:window:2005-12-02T21:00:00",
       "split": "val",
-      "window_start": "2005-12-03 12:00:00",
+      "window_start": "2005-12-02 21:00:00",
       "entity_id": null,
       "service_or_component": "httpd",
-      "n_logs": 85,
-      "n_error": 27,
+      "n_logs": 40,
+      "n_error": 13,
       "n_new_templates": 0,
       "anomaly_score": 0.995,
       "risk_level": "critical",
-      "s_statistical": 0.9749,
-      "s_ml": 0.9763,
-      "s_pattern": 0.4942,
+      "s_statistical": 0.9428,
+      "s_ml": 0.9641,
+      "s_pattern": 0.4882,
       "s_rule": 0.999,
       "detection_methods": [
-        "stat_iqr_volume",
         "stat_template_jsd",
-        "pattern_rare_template_burst",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
         "rule_apache_worker_fault"
       ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-03T12:00:00 flagged as repeated_failure (n_logs=85, n_error=27, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=27.000 vs training baseline=5.000. Fired detectors (4): stat_iqr_volume, stat_template_jsd, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-02T21:00:00 flagged as repeated_failure (n_logs=40, n_error=13, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=13.000 vs training baseline=5.000. Fired detectors (4): stat_template_jsd, ml_autoencoder_recon, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
     },
     {
       "rank": 10,
-      "unit_id": "apache:window:2005-12-03T10:00:00",
+      "unit_id": "apache:window:2005-12-05T17:00:00",
       "split": "val",
-      "window_start": "2005-12-03 10:00:00",
-      "entity_id": null,
-      "service_or_component": "httpd",
-      "n_logs": 97,
-      "n_error": 31,
-      "n_new_templates": 0,
-      "anomaly_score": 0.995,
-      "risk_level": "critical",
-      "s_statistical": 0.9828,
-      "s_ml": 0.9763,
-      "s_pattern": 0.4942,
-      "s_rule": 0.999,
-      "detection_methods": [
-        "stat_iqr_volume",
-        "stat_zscore_error_count",
-        "stat_template_jsd",
-        "pattern_rare_template_burst",
-        "rule_apache_worker_fault"
-      ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-03T10:00:00 flagged as repeated_failure (n_logs=97, n_error=31, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=31.000 vs training baseline=5.000. Fired detectors (5): stat_iqr_volume, stat_zscore_error_count, stat_template_jsd, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
-    },
-    {
-      "rank": 11,
-      "unit_id": "apache:window:2005-12-03T20:00:00",
-      "split": "val",
-      "window_start": "2005-12-03 20:00:00",
-      "entity_id": null,
-      "service_or_component": "httpd",
-      "n_logs": 24,
-      "n_error": 8,
-      "n_new_templates": 0,
-      "anomaly_score": 0.995,
-      "risk_level": "critical",
-      "s_statistical": 0.7088,
-      "s_ml": 0.9754,
-      "s_pattern": 0.4853,
-      "s_rule": 0.9976,
-      "detection_methods": [
-        "stat_template_jsd",
-        "rule_apache_worker_fault"
-      ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-03T20:00:00 flagged as repeated_failure (n_logs=24, n_error=8, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=8.000 vs training baseline=5.000. Fired detectors (2): stat_template_jsd, rule_apache_worker_fault. Critical domain rule override applied."
-    },
-    {
-      "rank": 12,
-      "unit_id": "apache:window:2005-12-03T17:00:00",
-      "split": "val",
-      "window_start": "2005-12-03 17:00:00",
-      "entity_id": null,
-      "service_or_component": "httpd",
-      "n_logs": 160,
-      "n_error": 47,
-      "n_new_templates": 0,
-      "anomaly_score": 0.995,
-      "risk_level": "critical",
-      "s_statistical": 0.9874,
-      "s_ml": 0.9865,
-      "s_pattern": 0.4949,
-      "s_rule": 0.999,
-      "detection_methods": [
-        "stat_iqr_volume",
-        "stat_zscore_error_count",
-        "stat_template_jsd",
-        "ml_iforest_counts",
-        "pattern_rare_template_burst",
-        "rule_apache_error_burst",
-        "rule_apache_worker_fault"
-      ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-03T17:00:00 flagged as repeated_failure (n_logs=160, n_error=47, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=39.000 vs training baseline=5.000. Fired detectors (7): stat_iqr_volume, stat_zscore_error_count, stat_template_jsd, ml_iforest_counts, pattern_rare_template_burst, rule_apache_error_burst, rule_apache_worker_fault. Critical domain rule override applied."
-    },
-    {
-      "rank": 13,
-      "unit_id": "apache:window:2005-12-03T16:00:00",
-      "split": "val",
-      "window_start": "2005-12-03 16:00:00",
-      "entity_id": null,
-      "service_or_component": "httpd",
-      "n_logs": 116,
-      "n_error": 36,
-      "n_new_templates": 0,
-      "anomaly_score": 0.995,
-      "risk_level": "critical",
-      "s_statistical": 0.9812,
-      "s_ml": 0.9754,
-      "s_pattern": 0.4942,
-      "s_rule": 0.999,
-      "detection_methods": [
-        "stat_iqr_volume",
-        "stat_zscore_error_count",
-        "stat_template_jsd",
-        "pattern_rare_template_burst",
-        "rule_apache_worker_fault"
-      ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-03T16:00:00 flagged as repeated_failure (n_logs=116, n_error=36, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=34.000 vs training baseline=5.000. Fired detectors (5): stat_iqr_volume, stat_zscore_error_count, stat_template_jsd, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
-    },
-    {
-      "rank": 14,
-      "unit_id": "apache:window:2005-12-03T15:00:00",
-      "split": "val",
-      "window_start": "2005-12-03 15:00:00",
-      "entity_id": null,
-      "service_or_component": "httpd",
-      "n_logs": 97,
-      "n_error": 29,
-      "n_new_templates": 0,
-      "anomaly_score": 0.995,
-      "risk_level": "critical",
-      "s_statistical": 0.9783,
-      "s_ml": 0.9763,
-      "s_pattern": 0.4942,
-      "s_rule": 0.999,
-      "detection_methods": [
-        "stat_iqr_volume",
-        "stat_zscore_error_count",
-        "stat_template_jsd",
-        "pattern_rare_template_burst",
-        "rule_apache_worker_fault"
-      ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-03T15:00:00 flagged as repeated_failure (n_logs=97, n_error=29, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=29.000 vs training baseline=5.000. Fired detectors (5): stat_iqr_volume, stat_zscore_error_count, stat_template_jsd, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
-    },
-    {
-      "rank": 15,
-      "unit_id": "apache:window:2005-12-03T14:00:00",
-      "split": "val",
-      "window_start": "2005-12-03 14:00:00",
-      "entity_id": null,
-      "service_or_component": "httpd",
-      "n_logs": 100,
-      "n_error": 29,
-      "n_new_templates": 0,
-      "anomaly_score": 0.995,
-      "risk_level": "critical",
-      "s_statistical": 0.9791,
-      "s_ml": 0.9763,
-      "s_pattern": 0.4942,
-      "s_rule": 0.999,
-      "detection_methods": [
-        "stat_iqr_volume",
-        "stat_zscore_error_count",
-        "stat_template_jsd",
-        "pattern_rare_template_burst",
-        "rule_apache_worker_fault"
-      ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-03T14:00:00 flagged as repeated_failure (n_logs=100, n_error=29, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=29.000 vs training baseline=5.000. Fired detectors (5): stat_iqr_volume, stat_zscore_error_count, stat_template_jsd, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
-    },
-    {
-      "rank": 16,
-      "unit_id": "apache:window:2005-12-03T13:00:00",
-      "split": "val",
-      "window_start": "2005-12-03 13:00:00",
-      "entity_id": null,
-      "service_or_component": "httpd",
-      "n_logs": 78,
-      "n_error": 25,
-      "n_new_templates": 0,
-      "anomaly_score": 0.995,
-      "risk_level": "critical",
-      "s_statistical": 0.9702,
-      "s_ml": 0.9763,
-      "s_pattern": 0.4925,
-      "s_rule": 0.999,
-      "detection_methods": [
-        "stat_iqr_volume",
-        "stat_template_jsd",
-        "pattern_rare_template_burst",
-        "rule_apache_worker_fault"
-      ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-03T13:00:00 flagged as repeated_failure (n_logs=78, n_error=25, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=25.000 vs training baseline=5.000. Fired detectors (4): stat_iqr_volume, stat_template_jsd, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
-    },
-    {
-      "rank": 17,
-      "unit_id": "apache:window:2005-12-02T09:00:00",
-      "split": "val",
-      "window_start": "2005-12-02 09:00:00",
-      "entity_id": null,
-      "service_or_component": "httpd",
-      "n_logs": 96,
-      "n_error": 47,
-      "n_new_templates": 0,
-      "anomaly_score": 0.995,
-      "risk_level": "critical",
-      "s_statistical": 0.9732,
-      "s_ml": 0.9787,
-      "s_pattern": 0.4923,
-      "s_rule": 0.999,
-      "detection_methods": [
-        "stat_iqr_volume",
-        "stat_zscore_error_count",
-        "pattern_rare_template_burst",
-        "rule_apache_error_burst",
-        "rule_apache_worker_fault"
-      ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-02T09:00:00 flagged as repeated_failure (n_logs=96, n_error=47, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=24.000 vs training baseline=5.000. Fired detectors (5): stat_iqr_volume, stat_zscore_error_count, pattern_rare_template_burst, rule_apache_error_burst, rule_apache_worker_fault. Critical domain rule override applied."
-    },
-    {
-      "rank": 18,
-      "unit_id": "apache:window:2005-11-16T15:00:00",
-      "split": "val",
-      "window_start": "2005-11-16 15:00:00",
+      "window_start": "2005-12-05 17:00:00",
       "entity_id": null,
       "service_or_component": "httpd",
       "n_logs": 34,
@@ -509,72 +621,296 @@
       "n_new_templates": 0,
       "anomaly_score": 0.995,
       "risk_level": "critical",
-      "s_statistical": 0.9228,
-      "s_ml": 0.9758,
+      "s_statistical": 0.7175,
+      "s_ml": 0.9384,
       "s_pattern": 0.4872,
       "s_rule": 0.9981,
       "detection_methods": [
         "stat_template_jsd",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
         "rule_apache_worker_fault"
       ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-16T15:00:00 flagged as repeated_failure (n_logs=34, n_error=12, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=11.000 vs training baseline=5.000. Fired detectors (2): stat_template_jsd, rule_apache_worker_fault. Critical domain rule override applied."
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-05T17:00:00 flagged as repeated_failure (n_logs=34, n_error=12, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=11.000 vs training baseline=5.000. Fired detectors (4): stat_template_jsd, ml_autoencoder_recon, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
     },
     {
-      "rank": 19,
-      "unit_id": "apache:window:2005-11-30T00:00:00",
+      "rank": 11,
+      "unit_id": "apache:window:2005-11-23T03:00:00",
       "split": "val",
-      "window_start": "2005-11-30 00:00:00",
+      "window_start": "2005-11-23 03:00:00",
       "entity_id": null,
       "service_or_component": "httpd",
-      "n_logs": 148,
-      "n_error": 41,
+      "n_logs": 33,
+      "n_error": 13,
       "n_new_templates": 0,
       "anomaly_score": 0.995,
       "risk_level": "critical",
-      "s_statistical": 0.968,
-      "s_ml": 0.9836,
-      "s_pattern": 0.4952,
+      "s_statistical": 0.7171,
+      "s_ml": 0.9171,
+      "s_pattern": 0.486,
+      "s_rule": 0.9981,
+      "detection_methods": [
+        "stat_template_jsd",
+        "ml_mahalanobis_mcd",
+        "rule_apache_worker_fault"
+      ],
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-23T03:00:00 flagged as repeated_failure (n_logs=33, n_error=13, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=10.000 vs training baseline=5.000. Fired detectors (3): stat_template_jsd, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
+    },
+    {
+      "rank": 12,
+      "unit_id": "apache:window:2005-12-05T16:00:00",
+      "split": "val",
+      "window_start": "2005-12-05 16:00:00",
+      "entity_id": null,
+      "service_or_component": "httpd",
+      "n_logs": 79,
+      "n_error": 24,
+      "n_new_templates": 0,
+      "anomaly_score": 0.995,
+      "risk_level": "critical",
+      "s_statistical": 0.9628,
+      "s_ml": 0.9287,
+      "s_pattern": 0.4918,
       "s_rule": 0.999,
+      "detection_methods": [
+        "stat_iqr_volume",
+        "stat_template_jsd",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
+        "pattern_rare_template_burst",
+        "rule_apache_worker_fault"
+      ],
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-05T16:00:00 flagged as repeated_failure (n_logs=79, n_error=24, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=23.000 vs training baseline=5.000. Fired detectors (6): stat_iqr_volume, stat_template_jsd, ml_autoencoder_recon, ml_mahalanobis_mcd, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
+    },
+    {
+      "rank": 13,
+      "unit_id": "apache:window:2005-12-05T15:00:00",
+      "split": "val",
+      "window_start": "2005-12-05 15:00:00",
+      "entity_id": null,
+      "service_or_component": "httpd",
+      "n_logs": 37,
+      "n_error": 11,
+      "n_new_templates": 0,
+      "anomaly_score": 0.995,
+      "risk_level": "critical",
+      "s_statistical": 0.7177,
+      "s_ml": 0.9406,
+      "s_pattern": 0.4872,
+      "s_rule": 0.9981,
+      "detection_methods": [
+        "stat_template_jsd",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
+        "rule_apache_worker_fault"
+      ],
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-05T15:00:00 flagged as repeated_failure (n_logs=37, n_error=11, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=11.000 vs training baseline=5.000. Fired detectors (4): stat_template_jsd, ml_autoencoder_recon, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
+    },
+    {
+      "rank": 14,
+      "unit_id": "apache:window:2005-12-05T13:00:00",
+      "split": "val",
+      "window_start": "2005-12-05 13:00:00",
+      "entity_id": null,
+      "service_or_component": "httpd",
+      "n_logs": 180,
+      "n_error": 45,
+      "n_new_templates": 0,
+      "anomaly_score": 0.995,
+      "risk_level": "critical",
+      "s_statistical": 0.9867,
+      "s_ml": 0.9645,
+      "s_pattern": 0.4966,
+      "s_rule": 1.0,
       "detection_methods": [
         "stat_iqr_volume",
         "stat_zscore_error_count",
         "stat_template_jsd",
-        "ml_iforest_counts",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
         "pattern_rare_template_burst",
+        "rule_apache_error_burst",
         "rule_apache_worker_fault"
       ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-30T00:00:00 flagged as repeated_failure (n_logs=148, n_error=41, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=32.000 vs training baseline=5.000. Fired detectors (6): stat_iqr_volume, stat_zscore_error_count, stat_template_jsd, ml_iforest_counts, pattern_rare_template_burst, rule_apache_worker_fault. Critical domain rule override applied."
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-05T13:00:00 flagged as repeated_failure (n_logs=180, n_error=45, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=45.000 vs training baseline=5.000. Fired detectors (8): stat_iqr_volume, stat_zscore_error_count, stat_template_jsd, ml_autoencoder_recon, ml_mahalanobis_mcd, pattern_rare_template_burst, rule_apache_error_burst, rule_apache_worker_fault. Critical domain rule override applied."
     },
     {
-      "rank": 20,
-      "unit_id": "apache:window:2005-11-17T08:00:00",
+      "rank": 15,
+      "unit_id": "apache:window:2005-12-05T12:00:00",
       "split": "val",
-      "window_start": "2005-11-17 08:00:00",
+      "window_start": "2005-12-05 12:00:00",
       "entity_id": null,
       "service_or_component": "httpd",
-      "n_logs": 28,
+      "n_logs": 29,
+      "n_error": 9,
+      "n_new_templates": 0,
+      "anomaly_score": 0.995,
+      "risk_level": "critical",
+      "s_statistical": 0.7124,
+      "s_ml": 0.9436,
+      "s_pattern": 0.4855,
+      "s_rule": 0.9981,
+      "detection_methods": [
+        "stat_template_jsd",
+        "ml_mahalanobis_mcd",
+        "rule_apache_worker_fault"
+      ],
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-05T12:00:00 flagged as repeated_failure (n_logs=29, n_error=9, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=9.000 vs training baseline=5.000. Fired detectors (3): stat_template_jsd, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
+    },
+    {
+      "rank": 16,
+      "unit_id": "apache:window:2005-11-23T05:00:00",
+      "split": "val",
+      "window_start": "2005-11-23 05:00:00",
+      "entity_id": null,
+      "service_or_component": "httpd",
+      "n_logs": 30,
+      "n_error": 10,
+      "n_new_templates": 0,
+      "anomaly_score": 0.995,
+      "risk_level": "critical",
+      "s_statistical": 0.715,
+      "s_ml": 0.9083,
+      "s_pattern": 0.486,
+      "s_rule": 0.9981,
+      "detection_methods": [
+        "stat_template_jsd",
+        "ml_mahalanobis_mcd",
+        "rule_apache_worker_fault"
+      ],
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-23T05:00:00 flagged as repeated_failure (n_logs=30, n_error=10, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=10.000 vs training baseline=5.000. Fired detectors (3): stat_template_jsd, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
+    },
+    {
+      "rank": 17,
+      "unit_id": "apache:window:2005-12-02T20:00:00",
+      "split": "val",
+      "window_start": "2005-12-02 20:00:00",
+      "entity_id": null,
+      "service_or_component": "httpd",
+      "n_logs": 32,
       "n_error": 12,
       "n_new_templates": 0,
       "anomaly_score": 0.995,
       "risk_level": "critical",
-      "s_statistical": 0.931,
-      "s_ml": 0.9749,
-      "s_pattern": 0.4853,
-      "s_rule": 0.9976,
+      "s_statistical": 0.9344,
+      "s_ml": 0.9636,
+      "s_pattern": 0.486,
+      "s_rule": 0.9981,
       "detection_methods": [
         "stat_template_jsd",
+        "ml_mahalanobis_mcd",
+        "ml_hw_ewma_residual",
         "rule_apache_worker_fault"
       ],
-      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-17T08:00:00 flagged as repeated_failure (n_logs=28, n_error=12, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=8.000 vs training baseline=5.000. Fired detectors (2): stat_template_jsd, rule_apache_worker_fault. Critical domain rule override applied."
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-02T20:00:00 flagged as repeated_failure (n_logs=32, n_error=12, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=10.000 vs training baseline=5.000. Fired detectors (4): stat_template_jsd, ml_mahalanobis_mcd, ml_hw_ewma_residual, rule_apache_worker_fault. Critical domain rule override applied."
+    },
+    {
+      "rank": 18,
+      "unit_id": "apache:window:2005-11-23T07:00:00",
+      "split": "val",
+      "window_start": "2005-11-23 07:00:00",
+      "entity_id": null,
+      "service_or_component": "httpd",
+      "n_logs": 29,
+      "n_error": 11,
+      "n_new_templates": 0,
+      "anomaly_score": 0.995,
+      "risk_level": "critical",
+      "s_statistical": 0.9364,
+      "s_ml": 0.9167,
+      "s_pattern": 0.4855,
+      "s_rule": 0.9981,
+      "detection_methods": [
+        "stat_template_jsd",
+        "ml_mahalanobis_mcd",
+        "rule_apache_worker_fault"
+      ],
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-23T07:00:00 flagged as repeated_failure (n_logs=29, n_error=11, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=9.000 vs training baseline=5.000. Fired detectors (3): stat_template_jsd, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
+    },
+    {
+      "rank": 19,
+      "unit_id": "apache:window:2005-12-02T14:00:00",
+      "split": "val",
+      "window_start": "2005-12-02 14:00:00",
+      "entity_id": null,
+      "service_or_component": "httpd",
+      "n_logs": 40,
+      "n_error": 13,
+      "n_new_templates": 0,
+      "anomaly_score": 0.995,
+      "risk_level": "critical",
+      "s_statistical": 0.9357,
+      "s_ml": 0.9595,
+      "s_pattern": 0.4874,
+      "s_rule": 0.9981,
+      "detection_methods": [
+        "stat_template_jsd",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
+        "rule_apache_worker_fault"
+      ],
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-12-02T14:00:00 flagged as repeated_failure (n_logs=40, n_error=13, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=12.000 vs training baseline=5.000. Fired detectors (4): stat_template_jsd, ml_autoencoder_recon, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
+    },
+    {
+      "rank": 20,
+      "unit_id": "apache:window:2005-11-23T09:00:00",
+      "split": "val",
+      "window_start": "2005-11-23 09:00:00",
+      "entity_id": null,
+      "service_or_component": "httpd",
+      "n_logs": 34,
+      "n_error": 12,
+      "n_new_templates": 0,
+      "anomaly_score": 0.995,
+      "risk_level": "critical",
+      "s_statistical": 0.9451,
+      "s_ml": 0.9148,
+      "s_pattern": 0.4872,
+      "s_rule": 0.9981,
+      "detection_methods": [
+        "stat_template_jsd",
+        "ml_autoencoder_recon",
+        "ml_mahalanobis_mcd",
+        "rule_apache_worker_fault"
+      ],
+      "explanation": "[APACHE | CRITICAL | score=0.995] Unit apache:window:2005-11-23T09:00:00 flagged as repeated_failure (n_logs=34, n_error=12, n_new_templates=0). Lead signal: rule_apache_worker_fault observed=11.000 vs training baseline=5.000. Fired detectors (4): stat_template_jsd, ml_autoencoder_recon, ml_mahalanobis_mcd, rule_apache_worker_fault. Critical domain rule override applied."
     }
   ],
   "synthetic_injection_test": {
     "label": "SYNTHETIC_SANITY_CHECK_NOT_REAL_GROUND_TRUTH",
     "n_injected_units": 20,
-    "operating_threshold": 0.85,
+    "operating_threshold": 0.8032,
     "volume_burst_5x_p99_recovery_rate": 1.0,
     "unseen_template_injection_recovery_rate": 1.0,
     "caveat": "Synthetic injections verify detector sensitivity to planted bursts/unseen templates only; they do not measure real incident precision/recall."
+  },
+  "flagged_window_rate_by_split": {
+    "train": {
+      "n_units": 2069,
+      "flagged_windows": 42,
+      "flagged_rate": 0.0203
+    },
+    "val": {
+      "n_units": 690,
+      "flagged_windows": 205,
+      "flagged_rate": 0.2971
+    },
+    "test": {
+      "n_units": 690,
+      "flagged_windows": 55,
+      "flagged_rate": 0.07971
+    }
+  },
+  "high_flagged_rate_analysis": {
+    "val_rate_gt_10pct": true,
+    "test_rate_gt_10pct": false,
+    "val_flagged_rate": 0.2971,
+    "test_flagged_rate": 0.07971,
+    "likely_causes": [
+      "Traffic and error-volume drift relative to the early Jun\u2013Oct 2005 training baseline (median 2 logs/hour vs 100\u20131,359 logs/hour in later bursts).",
+      "Concentrated Nov 2005\u2013Feb 2006 mod_jk workerEnv crash/SIGTERM storms that trigger rule_apache_worker_fault across sustained multi-hour windows.",
+      "Pure train_p98 operating threshold (0.8032) kept frozen without tuning on test."
+    ]
   },
   "limitations": [
     "No ground-truth anomaly labels exist; cannot claim precision/recall or accuracy.",

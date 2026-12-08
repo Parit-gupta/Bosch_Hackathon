@@ -1,0 +1,66 @@
+# Domain dependency & architectural knowledge (NOT derived from logs).
+# Every entry records its "source" and "assumed" flag so RCA outputs remain transparent.
+
+dependencies:
+  hdfs:
+    architecture_note: "Hadoop Distributed File System write/replication pipeline."
+    edges:
+      - from: "dfs.FSNamesystem"
+        to: "dfs.DataNode$DataXceiver"
+        relationship: "allocates_block_and_assigns_datanode_pipeline"
+        source: "Apache Hadoop HDFS Architecture Guide (NameNode -> DataNode write pipeline)"
+        assumed: true
+      - from: "dfs.DataNode$DataXceiver"
+        to: "dfs.DataNode$PacketResponder"
+        relationship: "streams_packets_and_acks_downstream"
+        source: "HDFS DataXceiver & PacketResponder source design"
+        assumed: true
+      - from: "dfs.DataNode$DataXceiver"
+        to: "dfs.FSDataset"
+        relationship: "persists_or_deletes_block_replica_on_volumeMap"
+        source: "HDFS DataNode FSDataset volumeMap lifecycle"
+        assumed: true
+  openstack:
+    architecture_note: "OpenStack Nova VM provisioning & lifecycle control plane."
+    edges:
+      - from: "nova-api"
+        to: "nova-scheduler"
+        relationship: "routes_instance_create_request_for_placement"
+        source: "OpenStack Nova Architecture Documentation"
+        assumed: true
+      - from: "nova-scheduler"
+        to: "nova-compute"
+        relationship: "dispatches_scheduled_vm_to_compute_host"
+        source: "OpenStack Nova Architecture Documentation"
+        assumed: true
+      - from: "nova-compute"
+        to: "nova.virt.libvirt.driver"
+        relationship: "invokes_hypervisor_image_spawn_and_storage"
+        source: "OpenStack Nova Compute Libvirt Driver specification"
+        assumed: true
+  apache:
+    architecture_note: "Apache HTTP Server + mod_jk AJP worker pool."
+    edges:
+      - from: "httpd"
+        to: "mod_jk_worker"
+        relationship: "forwards_dynamic_requests_via_ajp_scoreboard"
+        source: "Apache Tomcat Connectors (mod_jk) Architecture"
+        assumed: true
+  linux:
+    architecture_note: "Linux kernel, PAM authentication, and network daemons."
+    edges:
+      - from: "sshd(pam_unix)"
+        to: "pam_auth_subsystem"
+        relationship: "delegates_ssh_user_authentication"
+        source: "Linux-PAM System Administrators Guide"
+        assumed: true
+      - from: "rpc.statd"
+        to: "nfs_lock_daemon"
+        relationship: "monitors_remote_host_reboot_status"
+        source: "Linux NFS-utils rpc.statd manual"
+        assumed: true
+      - from: "kernel"
+        to: "user_space_processes"
+        relationship: "manages_oom_killer_and_hardware_interrupts"
+        source: "Linux Kernel Memory Management Documentation"
+        assumed: true

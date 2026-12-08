@@ -25,7 +25,24 @@ SRC_DIR = PROJECT_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+from logpulse.agents import (
+    IncidentAdvisorAgent,
+    compute_entity_risk_scores,
+    evaluate_hdfs_risk_and_earliness,
+    forecast_metric_threshold,
+    investigate_anomaly,
+    recommend_actions,
+)
+from logpulse.inference.auto import (
+    CALIBRATION_NOTE,
+    CATEGORY_LABELS,
+    deduplicated_fired_signals,
+    is_low_reliability_unit,
+    lines_for_unit,
+    score_auto,
+)
 from logpulse.inference.bundle import score_raw_lines
+from logpulse.inference.router import load_router_config, route_file
 
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 DATASETS = ["hdfs", "openstack", "apache", "linux"]
@@ -416,92 +433,255 @@ def page_evaluation(ds: str) -> None:
     st.dataframe(pd.DataFrame(ev["documented_rules"]), width="stretch", hide_index=True)
 
 
-def page_live_tester(ds: str) -> None:
-    st.header(f"Test Live Input (Read-Only Sandbox) — {DS_LABELS[ds]}")
+def _render_live_dataset_section(ds: str, res: dict, key_prefix: str = "") -> None:
+    """Render one dataset's live detection results cleanly with deduplicated signals and reliability notes."""
+    parsed = res["parsed_lines"]
+    units = res["units"]
     st.caption(
-        "Paste raw log lines or upload a .log/.txt file to test LogPulse end-to-end against the frozen training-baseline models. "
-        "This sandbox is strictly read-only and never modifies Day 1 Parquet artifacts or Drain3 templates."
+        f"Dataset: **{ds.upper()}** | Operating Threshold: `{res['operating_threshold']:.4f}` | "
+        f"Fusion: `{res['fusion_mode']}` | Units: `{len(units)}` | Lines: `{len(parsed)}`"
     )
 
-    bundle_path = PROCESSED_DIR / ds / "inference_bundle.joblib"
-    if not bundle_path.exists():
-        st.error(f"Frozen inference bundle not found at `{bundle_path}`. Run `python -m logpulse.inference.bundle` first.")
-        return
+    for idx, u in enumerate(units):
+        cat_label = CATEGORY_LABELS.get(u["anomaly_category"], u["anomaly_category"])
+        low_rel = is_low_reliability_unit(u)
+        u_lines = lines_for_unit(u, parsed, ds)
 
-    state_key = f"live_input_text_{ds}"
+        if u["flagged"]:
+            banner = (
+                f"**FLAGGED ANOMALY** — `{u['unit_id']}` | Risk: **{u['risk_level'].upper()}** | "
+                f"Score: **{u['anomaly_score']:.4f}** (>= `{u['operating_threshold']:.4f}`) | "
+                f"Category: **{cat_label}**"
+            )
+            if u["risk_level"] in ("critical", "high"):
+                st.error(banner)
+            else:
+                st.warning(banner)
+        else:
+            banner = (
+                f"**NORMAL** — `{u['unit_id']}` | Risk: **{u['risk_level'].upper()}** | "
+                f"Score: **{u['anomaly_score']:.4f}** (< `{u['operating_threshold']:.4f}`) | "
+                f"Routine behavior ({u['n_logs']} logs, {u['n_error']} errors, {u['n_new_templates']} unseen)"
+            )
+            st.success(banner)
+
+        if low_rel:
+            st.info(
+                f"Low reliability (very few lines: `n_logs={u['n_logs']}`): "
+                "Statistical and ML family scores have low reliability on sparse units; "
+                "rely primarily on Domain Rules and Pattern/Template matches."
+            )
+
+        signals = deduplicated_fired_signals(u, ds, unit_lines=u_lines)
+        if signals:
+            st.markdown("**Why It Was Flagged (Triggered Signals):**" if u["flagged"] else "**Minor Signals Observed (Below Threshold):**")
+            for sig in signals:
+                crit_badge = " `[CRITICAL RULE]`" if sig["is_critical_override"] else ""
+                st.markdown(
+                    f"- **{sig['label']}**{crit_badge} — {sig['detail']} "
+                    f"(score `{sig['calibrated_score']:.2f}`, `{sig['detector_name']}`)"
+                )
+        else:
+            st.write("No detectors fired above baseline threshold.")
+
+        c1, c2 = st.columns([1, 2])
+        with c1:
+            fam_rows = []
+            for k, v in u["family_scores"].items():
+                fam_label = f"{k} (low rel.)" if (low_rel and k in ("statistical", "ml")) else k
+                fam_rows.append({"Family": fam_label, "Calibrated Score": (0.0 if v is None else v)})
+            fam_df = pd.DataFrame(fam_rows)
+            fig = px.bar(
+                fam_df,
+                x="Family",
+                y="Calibrated Score",
+                range_y=[0, 1.05],
+                title="Per-Family Calibrated Scores",
+                color="Family",
+            )
+            fig.add_hline(y=u["operating_threshold"], line_dash="dash", line_color="red")
+            st.plotly_chart(fig, width="stretch", key=f"chart_{key_prefix}_{ds}_{idx}")
+
+        with c2:
+            st.dataframe(pd.DataFrame(u["detectors"]), width="stretch", hide_index=True)
+
+    with st.expander(f"Parsed Log Lines & Matched Templates — {ds.upper()} ({len(parsed)} lines)"):
+        p_df = pd.DataFrame(
+            [
+                {
+                    "line_no": int(r.get("orig_line_no", r["line_no"])),
+                    "parse_status": r["parse_status"],
+                    "timestamp": r["timestamp"],
+                    "timestamp_quality": r["timestamp_quality"],
+                    "level": r["level_norm"],
+                    "entity_id": r["entity_id"],
+                    "template_id": r["template_id"],
+                    "template": r["template"],
+                    "value": r["value"],
+                    "message": r["message"][:120],
+                }
+                for r in parsed
+            ]
+        )
+        st.dataframe(p_df, width="stretch", hide_index=True)
+
+
+def page_live_tester() -> None:
+    st.header("Test Live Input (Read-Only Sandbox)")
+    st.caption(
+        "Paste raw log lines or upload a .log/.txt file to test LogPulse end-to-end against the frozen training-baseline models. "
+        "Auto-detect routes each line deterministically to its matching domain model and scores each dataset separately."
+    )
+
+    live_mode_options = ["auto"] + DATASETS
+    live_mode_labels = {
+        "auto": "Auto-detect (recommended)",
+        **DS_LABELS,
+    }
+
+    if "live_mode_select" not in st.session_state:
+        st.session_state["live_mode_select"] = "auto"
+
+    selected_mode = st.selectbox(
+        "Live Scoring Mode / Dataset",
+        live_mode_options,
+        format_func=lambda x: live_mode_labels[x],
+        key="live_mode_select",
+    )
+
+    mixed_example = "\n".join(
+        [
+            LIVE_EXAMPLES["hdfs"]["anomaly"],
+            LIVE_EXAMPLES["openstack"]["anomaly"],
+            LIVE_EXAMPLES["apache"]["anomaly"],
+            LIVE_EXAMPLES["linux"]["anomaly"],
+            "This random sentence is not a valid log line and should route to unknown.",
+        ]
+    )
+
+    state_key = "live_input_text_shared"
     if state_key not in st.session_state:
-        st.session_state[state_key] = LIVE_EXAMPLES[ds]["anomaly"]
+        st.session_state[state_key] = mixed_example if selected_mode == "auto" else LIVE_EXAMPLES[selected_mode]["anomaly"]
 
-    b1, b2, b3 = st.columns([1, 1, 2])
-    if b1.button("Load Normal Example", key=f"btn_norm_{ds}"):
-        st.session_state[state_key] = LIVE_EXAMPLES[ds]["normal"]
-    if b2.button("Load Anomalous Example", key=f"btn_anom_{ds}"):
-        st.session_state[state_key] = LIVE_EXAMPLES[ds]["anomaly"]
+    if selected_mode == "auto":
+        b1, b2, b3 = st.columns([1.4, 1.2, 2])
+        if b1.button("Load Mixed 4-Dataset Example", key="btn_mixed_auto"):
+            st.session_state[state_key] = mixed_example
+        if b2.button("Load Linux Exploit Line", key="btn_linux_exploit"):
+            st.session_state[state_key] = (
+                "Jan 24 10:12:01 combo rpc.statd[1234]: gethostbyname error for ^X%8x%hn"
+            )
+    else:
+        b1, b2, b3 = st.columns([1, 1, 2])
+        if b1.button("Load Normal Example", key=f"btn_norm_{selected_mode}"):
+            st.session_state[state_key] = LIVE_EXAMPLES[selected_mode]["normal"]
+        if b2.button("Load Anomalous Example", key=f"btn_anom_{selected_mode}"):
+            st.session_state[state_key] = LIVE_EXAMPLES[selected_mode]["anomaly"]
 
-    uploaded = st.file_uploader("Or upload a raw .log / .txt file", type=["log", "txt"], key=f"upl_{ds}")
+    uploaded = st.file_uploader("Or upload a raw .log / .txt file", type=["log", "txt"], key="upl_live_shared")
     if uploaded is not None:
         st.session_state[state_key] = uploaded.getvalue().decode("utf-8", errors="replace")
 
     raw_text = st.text_area("Raw Log Lines (Input)", key=state_key, height=210)
-    run_btn = st.button("Run Anomaly Detection", type="primary", key=f"run_{ds}")
+    run_btn = st.button("Run Anomaly Detection", type="primary", key="run_live_shared")
 
-    if run_btn or raw_text.strip():
-        lines = [ln for ln in raw_text.splitlines() if ln.strip()]
-        if not lines:
-            st.warning("Paste at least one raw log line above.")
+    if not (run_btn or raw_text.strip()):
+        return
+
+    lines = raw_text.splitlines()
+    if not any(ln.strip() for ln in lines):
+        st.warning("Paste at least one raw log line above.")
+        return
+
+    bundles = {d: load_inference_bundle(d) for d in DATASETS if (PROCESSED_DIR / d / "inference_bundle.joblib").exists()}
+
+    if selected_mode == "auto":
+        auto_res = score_auto(lines, bundles=bundles)
+        rt = auto_res["routing"]
+
+        st.subheader("Routing Summary")
+        st.caption(auto_res["calibration_note"])
+        rt_rows = []
+        for d in auto_res["datasets_detected"]:
+            s = rt["summary"][d]
+            d_units = auto_res["by_dataset"][d]["units"]
+            d_flagged = sum(1 for u in d_units if u["flagged"])
+            rt_rows.append(
+                {
+                    "Dataset": d.upper(),
+                    "Lines Routed": s["count"],
+                    "Mean Confidence": s["mean_confidence"],
+                    "Smoothed Lines": s["smoothed_count"],
+                    "Flagged / Total Units": f"{d_flagged} / {len(d_units)}",
+                }
+            )
+        if rt["unknown_count"] > 0:
+            rt_rows.append(
+                {
+                    "Dataset": "UNKNOWN (Not Scored)",
+                    "Lines Routed": rt["unknown_count"],
+                    "Mean Confidence": None,
+                    "Smoothed Lines": 0,
+                    "Flagged / Total Units": "Could not be routed",
+                }
+            )
+        if rt_rows:
+            st.dataframe(pd.DataFrame(rt_rows), width="stretch", hide_index=True)
+
+        if not auto_res["datasets_detected"]:
+            st.warning("No lines matched a known dataset above the minimum routing confidence threshold.")
+        else:
+            for d in auto_res["datasets_detected"]:
+                st.divider()
+                st.subheader(f"Dataset Section: {DS_LABELS[d]}")
+                _render_live_dataset_section(d, auto_res["by_dataset"][d], key_prefix="auto")
+
+        unk_non_empty = [u for u in auto_res["unknown_lines"] if u["raw_line"].strip()]
+        if unk_non_empty:
+            st.divider()
+            st.subheader(f"Could Not Be Routed ({len(unk_non_empty)} Unknown Line(s) — Not Scored)")
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "Line #": u["line_no"],
+                            "Confidence": u["confidence"],
+                            "Reason": u["reason"],
+                            "Raw Line": u["raw_line"][:140],
+                        }
+                        for u in unk_non_empty
+                    ]
+                ),
+                width="stretch",
+                hide_index=True,
+            )
+    else:
+        # Manual dataset override: check router for contradiction warning
+        rcfg = load_router_config()
+        warn_th = float(rcfg["thresholds"].get("override_warning", 0.70))
+        rt_check = route_file(lines, bundles=bundles, config=rcfg)
+        dom = rt_check.get("dominant_dataset")
+        dom_conf = float(rt_check.get("dominant_confidence", 0.0))
+        if dom is not None and dom != selected_mode and dom_conf >= warn_th:
+            st.warning(
+                f"These lines look like **{dom.upper()}** (routing confidence `{dom_conf:.0%}`), "
+                f"but you manually selected **{selected_mode.upper()}**."
+            )
+            wc1, wc2, _ = st.columns([1.2, 1.4, 3])
+            if wc1.button(f"Switch to {dom.upper()}", key="btn_switch_dom"):
+                st.session_state["live_mode_select"] = dom
+                st.rerun()
+            if wc2.button("Switch to Auto-detect", key="btn_switch_auto"):
+                st.session_state["live_mode_select"] = "auto"
+                st.rerun()
+
+        if selected_mode not in bundles:
+            st.error(f"Frozen inference bundle not found for `{selected_mode}`.")
             return
 
-        bundle = load_inference_bundle(ds)
-        res = score_raw_lines(ds, lines, bundle=bundle)
-
-        st.subheader(f"Detection Output ({len(res['units'])} unit(s) from {len(res['parsed_lines'])} line(s))")
-        for u in res["units"]:
-            banner = f"**{'FLAGGED ANOMALY' if u['flagged'] else 'NORMAL'}** — `{u['unit_id']}` | Risk: **{u['risk_level'].upper()}** | Score: **{u['anomaly_score']:.4f}** (Threshold: `{u['operating_threshold']:.4f}`) | Category: `{u['anomaly_category']}`"
-            if u["risk_level"] in ("critical", "high"):
-                st.error(banner)
-            elif u["risk_level"] == "medium":
-                st.warning(banner)
-            else:
-                st.success(banner)
-
-            st.write(u["explanation"])
-
-            c1, c2 = st.columns([1, 2])
-            with c1:
-                fam_df = pd.DataFrame(
-                    [{"Family": k, "Calibrated Score": (0.0 if v is None else v)} for k, v in u["family_scores"].items()]
-                )
-                fig = px.bar(
-                    fam_df,
-                    x="Family",
-                    y="Calibrated Score",
-                    range_y=[0, 1.05],
-                    title="Per-Family Calibrated Scores",
-                    color="Family",
-                )
-                fig.add_hline(y=u["operating_threshold"], line_dash="dash", line_color="red")
-                st.plotly_chart(fig, width="stretch")
-
-            with c2:
-                st.dataframe(pd.DataFrame(u["detectors"]), width="stretch", hide_index=True)
-
-        st.subheader("Parsed Log Lines & Matched Templates (`-1` = Unseen Template)")
-        p_df = pd.DataFrame([
-            {
-                "line_no": r["line_no"],
-                "parse_status": r["parse_status"],
-                "timestamp": r["timestamp"],
-                "timestamp_quality": r["timestamp_quality"],
-                "level": r["level_norm"],
-                "entity_id": r["entity_id"],
-                "template_id": r["template_id"],
-                "template": r["template"],
-                "value": r["value"],
-                "message": r["message"][:120],
-            }
-            for r in res["parsed_lines"]
-        ])
-        st.dataframe(p_df, width="stretch", hide_index=True)
+        res = score_raw_lines(selected_mode, lines, bundle=bundles[selected_mode])
+        st.subheader(f"Manual Override Detection Output — {selected_mode.upper()}")
+        _render_live_dataset_section(selected_mode, res, key_prefix="manual")
 
 
 def page_day1_insights(ds: str) -> None:
@@ -579,6 +759,211 @@ def page_day1_insights(ds: str) -> None:
                 st.dataframe(pd.DataFrame(a["evidence_snippets"]), width="stretch", hide_index=True)
 
 
+def _render_expandable_evidence(ds: str, evidence_ids: list[str], key_tag: str = "") -> None:
+    if not evidence_ids:
+        return
+    ev_df = load_parquet(str(PROCESSED_DIR / ds / "evidence_records.parquet"))
+    sub = ev_df[ev_df["evidence_id"].astype(str).isin([str(x) for x in evidence_ids])].sort_values("rank")
+    with st.expander(f"Inspect Cited Raw Evidence Lines ({len(sub)} record(s))"):
+        if sub.empty:
+            st.write("No matching evidence rows found.")
+        else:
+            st.dataframe(
+                sub[["evidence_id", "log_id", "timestamp", "template_id", "detector_name", "reason", "message"]],
+                width="stretch",
+                hide_index=True,
+            )
+
+
+def _select_anomaly_id(ds: str, key_prefix: str) -> str | None:
+    anom_df = load_parquet(str(PROCESSED_DIR / ds / "anomaly_results.parquet"))
+    if anom_df.empty:
+        st.info(f"No flagged anomalies in {ds.upper()}.")
+        return None
+    top = anom_df.sort_values(["anomaly_score", "rule_override"], ascending=[False, False]).head(100)
+    opts = top["anomaly_id"].astype(str).tolist()
+    return st.selectbox("Select Flagged Anomaly (`anomaly_id`)", opts, key=f"{key_prefix}_aid_{ds}")
+
+
+def page_rca(ds: str) -> None:
+    st.header(f"Day 2: RCA Investigator — {DS_LABELS[ds]}")
+    st.caption("Single-dataset correlation only (shared entity, component, and +-N min window). Never links across datasets.")
+    aid = _select_anomaly_id(ds, "rca")
+    if not aid:
+        return
+
+    res = investigate_anomaly(aid, dataset_name=ds)
+    if not res.get("found"):
+        st.warning(res.get("error", "Not found"))
+        return
+
+    t = res["target_anomaly"]
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Target Score", f"{t['anomaly_score']:.4f}")
+    c2.metric("Risk Level", t["risk_level"].upper())
+    c3.metric("Graph Nodes / Edges", f"{len(res['evidence_graph']['nodes'])} / {len(res['evidence_graph']['edges'])}")
+    c4.metric("Affected Components", len(res["affected_components"]))
+
+    st.subheader("Ranked Likely Contributing Events")
+    contrib_rows = [
+        {
+            "Anomaly ID": c["anomaly_id"],
+            "Label": c["label"],
+            "Confidence": c["confidence"],
+            "Component": c["service_or_component"],
+            "Timestamp": c["timestamp"],
+            "Relationships": ", ".join(c["relationships"]),
+            "Evidence IDs": ", ".join(c["evidence_ids"]),
+        }
+        for c in res["ranked_contributing_events"]
+    ]
+    st.dataframe(pd.DataFrame(contrib_rows), width="stretch", hide_index=True)
+
+    all_ev_ids = [eid for c in res["ranked_contributing_events"] for eid in c["evidence_ids"]]
+    _render_expandable_evidence(ds, all_ev_ids, key_tag="rca")
+
+    st.subheader("Earliest Deviating Event(s) & Timeline")
+    st.dataframe(pd.DataFrame(res["earliest_deviating_events"]), width="stretch", hide_index=True)
+
+    st.subheader("Domain Dependency Context (Assumed Architecture — Not Derived from Logs)")
+    dep_edges = res["dependency_context"].get("edges", [])
+    if dep_edges:
+        st.dataframe(pd.DataFrame(dep_edges), width="stretch", hide_index=True)
+
+    st.subheader("What We Cannot Conclude")
+    for item in res["what_we_cannot_conclude"]:
+        st.write(f"- {item}")
+
+
+def page_risk_board(ds: str) -> None:
+    st.header(f"Day 2: Risk Scoring & Indicative Forecast — {DS_LABELS[ds]}")
+    st.caption("Weights from configs/risk.yaml sum to 100.0 (not tuned on test). Forecasts are indicative, not validated.")
+
+    risk = compute_entity_risk_scores(ds, limit=50)
+    if risk["items"]:
+        rows = []
+        for it in risk["items"]:
+            bd = it["breakdown"]
+            rows.append(
+                {
+                    "Anomaly ID": it["anomaly_id"],
+                    "Unit ID": it["unit_id"],
+                    "Component": it["service_or_component"],
+                    "Split": it["split"],
+                    "Risk Score (0-100)": it["risk_score_0_100"],
+                    "Anomaly (35)": bd["anomaly_score"],
+                    "Persist (15)": bd["persistence"],
+                    "Trend (10)": bd["trend"],
+                    "Recurrence (10)": bd["recurrence"],
+                    "CritRule (15)": bd["critical_rule"],
+                    "Blast (15)": bd["blast_radius"],
+                }
+            )
+        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+        _render_expandable_evidence(ds, risk["items"][0]["evidence_ids"], key_tag="risk")
+
+    st.subheader("Indicative Metric Threshold Forecast (Indicative, Not Validated)")
+    fc = forecast_metric_threshold(ds, metric="n_logs")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Current Volume", f"{fc['current_value']:.1f}")
+    c2.metric("Burst Threshold", f"{fc['threshold']:.1f}")
+    c3.metric("Residual Std", f"{fc['residual_std']:.2f}")
+    c4.metric(
+        "Indicative Crossing",
+        f"{fc['estimated_minutes_to_threshold']} min" if fc["estimated_minutes_to_threshold"] else "Not trending over threshold",
+    )
+    fdf = pd.DataFrame(fc["horizon_forecast"])
+    fig = px.line(fdf, x="timestamp", y=["forecast", "ci_95_low", "ci_95_high"], title=f"{ds.upper()} Volume Forecast (Indicative, Not Validated — 95% Error Band)")
+    fig.add_hline(y=fc["threshold"], line_dash="dash", line_color="red", annotation_text="Burst threshold")
+    st.plotly_chart(fig, width="stretch")
+
+    if ds == "hdfs":
+        st.subheader("HDFS Risk Ranking Precision@K & Earliness Evaluation (HDFS Only)")
+        he = evaluate_hdfs_risk_and_earliness()
+        st.json(he)
+
+
+def page_recommendations(ds: str) -> None:
+    st.header(f"Day 2: Playbook Recommendations — {DS_LABELS[ds]}")
+    st.caption("Strictly separates verified runbook actions (`verified: true`) from general operational suggestions (`verified: false`).")
+    aid = _select_anomaly_id(ds, "rec")
+    if not aid:
+        return
+
+    rec = recommend_actions(aid, dataset_name=ds)
+    st.write(f"**Anomaly Category:** `{rec.get('anomaly_category')}` | **Risk Level:** `{rec.get('risk_level', '').upper()}` | **Matched Playbooks:** `{rec.get('matched_playbooks')}`")
+
+    st.subheader("Verified Actions (Runbook / CVE / Official Documentation Backed)")
+    if rec["verified_actions"]:
+        st.dataframe(pd.DataFrame(rec["verified_actions"]), width="stretch", hide_index=True)
+    else:
+        st.info("No verified runbook actions matched this anomaly.")
+
+    st.subheader("General Suggestions (Unverified Operational Hints)")
+    if rec["general_suggestions"]:
+        st.dataframe(pd.DataFrame(rec["general_suggestions"]), width="stretch", hide_index=True)
+    else:
+        st.info("No general suggestions matched.")
+
+    _render_expandable_evidence(ds, rec.get("evidence_ids", []), key_tag="rec")
+
+
+def page_advisor_chat(ds: str) -> None:
+    st.header(f"Day 2: Incident Advisor (Tool-Grounded) — {DS_LABELS[ds]}")
+    st.caption("Answers strictly from tool outputs and cites evidence_ids. Uses deterministic offline fallback when no LLM API key is configured.")
+
+    aid = _select_anomaly_id(ds, "adv")
+    default_q = f"Investigate {aid} and recommend verified actions." if aid else f"Summarize top anomalies in {ds}."
+    q = st.text_input("Ask the Incident Advisor", value=default_q, key=f"adv_q_{ds}")
+    if st.button("Ask Advisor", type="primary", key=f"adv_btn_{ds}") or q.strip():
+        adv = IncidentAdvisorAgent()
+        ans = adv.answer_question(q, dataset=ds, anomaly_id=aid if aid and aid in q else None)
+        st.caption(f"Mode: `{ans['mode']}` | Refused: `{ans['refused']}` | Tools called: `{[t['tool'] for t in ans['tool_calls']]}`")
+        if ans["refused"]:
+            st.warning(ans["answer"])
+        else:
+            st.markdown(ans["answer"])
+        _render_expandable_evidence(ds, ans.get("evidence_ids", []), key_tag="adv")
+
+
+def page_model_comparison(ds: str) -> None:
+    st.header(f"Day 2: Model Comparison & Ablation — {DS_LABELS[ds]}")
+    ev = load_json(str(PROCESSED_DIR / ds / "evaluation_report.json"))
+    st.write(f"**Fusion Mode:** `{ev.get('fusion_mode')}` | **Operating Threshold:** `{ev.get('operating_threshold')}`")
+
+    if ev.get("v1_vs_v2_comparison"):
+        st.subheader("v1 vs v2 Comparison")
+        st.json(ev["v1_vs_v2_comparison"])
+
+    ab = ev.get("ml_ablation_and_selection", {})
+    if ab.get("selection_table"):
+        st.subheader("Validation-Only ML Selection & Ablation Table")
+        st.dataframe(pd.DataFrame(ab["selection_table"]), width="stretch", hide_index=True)
+
+    if ds == "hdfs":
+        if ev.get("ensemble_vs_single_detectors_test_table"):
+            st.subheader("HDFS Test Split: Fused Ensemble vs All Single Detectors")
+            st.dataframe(pd.DataFrame(ev["ensemble_vs_single_detectors_test_table"]), width="stretch", hide_index=True)
+        if ev.get("supervised_reference"):
+            st.subheader("Supervised Reference (`ml_lgbm_supervised` — Not in Ensemble)")
+            st.json(ev["supervised_reference"])
+        if ev.get("semi_supervised_detectors"):
+            st.subheader("HDFS Semi-Supervised Detectors (Normal-Only Train Fit)")
+            st.dataframe(pd.DataFrame(ev["semi_supervised_detectors"]), width="stretch", hide_index=True)
+    elif ds == "openstack" and ab.get("descriptive_test_outcomes_NOT_used_for_selection"):
+        st.subheader("OpenStack Descriptive Test Outcomes (Not Used for Selection)")
+        st.json(ab["descriptive_test_outcomes_NOT_used_for_selection"])
+    elif ds == "apache" and ev.get("flagged_window_rate_by_split"):
+        st.subheader("Apache Flagged-Window Rate by Split")
+        st.json(ev["flagged_window_rate_by_split"])
+        if ev.get("high_flagged_rate_analysis"):
+            st.warning("Val/Test flagged-window rate > 10% analysis:")
+            st.json(ev["high_flagged_rate_analysis"])
+    elif ds == "linux" and ev.get("stability_warnings_and_recommendations"):
+        st.subheader("Linux Model Stability & Recommendations")
+        st.json(ev["stability_warnings_and_recommendations"])
+
+
 def main() -> None:
     st.sidebar.title("LogPulse DAHAD")
     page = st.sidebar.radio(
@@ -592,6 +977,11 @@ def main() -> None:
             "Anomaly Detail with Evidence",
             "Evaluation & Rules",
             "Test Live Input",
+            "RCA",
+            "Risk Board",
+            "Recommendations",
+            "Advisor Chat",
+            "Model Comparison",
         ],
     )
     ds = st.sidebar.selectbox("Dataset", DATASETS, format_func=lambda x: DS_LABELS[x])
@@ -611,7 +1001,17 @@ def main() -> None:
     elif page == "Evaluation & Rules":
         page_evaluation(ds)
     elif page == "Test Live Input":
-        page_live_tester(ds)
+        page_live_tester()
+    elif page == "RCA":
+        page_rca(ds)
+    elif page == "Risk Board":
+        page_risk_board(ds)
+    elif page == "Recommendations":
+        page_recommendations(ds)
+    elif page == "Advisor Chat":
+        page_advisor_chat(ds)
+    elif page == "Model Comparison":
+        page_model_comparison(ds)
 
 
 if __name__ == "__main__":

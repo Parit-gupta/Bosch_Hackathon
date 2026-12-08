@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogPulse — Predictive Log Anomaly & Incident Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/app/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">LP</div>
+        <div>
+          <div class="brand-name">LogPulse</div>
+          <div class="brand-tag">Anomaly &amp; Incident Suite</div>
+        </div>
+      </div>
+
+      <div class="control-block">
+        <label class="field-label" for="globalDataset">System Domain</label>
+        <select id="globalDataset" class="control-select">
+          <option value="hdfs">HDFS Storage Cluster</option>
+          <option value="openstack">OpenStack Cloud VMs</option>
+          <option value="apache">Apache Web Server</option>
+          <option value="linux">Linux Host Syslog</option>
+        </select>
+      </div>
+
+      <nav class="nav" id="navList">
+        <button class="nav-item active" data-tab="overview">Executive Overview</button>
+        <button class="nav-item" data-tab="trends">Telemetry &amp; Trends</button>
+        <button class="nav-item" data-tab="anomalies">Anomalies &amp; Evidence</button>
+        <button class="nav-item" data-tab="live">Live Log Scanner</button>
+        <button class="nav-item" data-tab="replay">Historical Replay</button>
+        <button class="nav-item" data-tab="day2">Root Cause &amp; Risk</button>
+        <button class="nav-item" data-tab="advisor">Playbooks &amp; AI Advisor</button>
+        <button class="nav-item" data-tab="models">Model Benchmark</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="health-row"><span class="dot-live"></span> Read-Only Engine Ready</div>
+        <a href="/docs" target="_blank" class="foot-link">REST API Docs (/docs)</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="workspace">
+      <header class="header">
+        <div>
+          <h1 id="pageTitle">Executive Overview</h1>
+          <p id="pageSubtitle" class="subtext">
+            Isolated per-domain anomaly detection across 11.46M+ production logs with verifiable raw-log evidence.
+          </p>
+        </div>
+        <div class="header-meta">
+          <div class="domain-switcher" id="headerDomainSwitcher" title="Quick switch system domain">
+            <button class="dom-btn active" data-ds="hdfs">HDFS</button>
+            <button class="dom-btn" data-ds="openstack">OpenStack</button>
+            <button class="dom-btn" data-ds="apache">Apache</button>
+            <button class="dom-btn" data-ds="linux">Linux</button>
+          </div>
+          <span class="pill pill-success">4 Domains Isolated</span>
+        </div>
+      </header>
+
+      <!-- TAB 1: EXECUTIVE OVERVIEW -->
+      <section id="tab-overview" class="panel active">
+        <div class="kpi-row" id="overviewKpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Risk Distribution Across All Systems</h2>
+              <span class="pill pill-neutral">Calibrated per Domain</span>
+            </div>
+            <div class="chart-box"><canvas id="chartRiskDist"></canvas></div>
+            <div id="insightRiskDist" class="chart-insight"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 id="serviceChartTitle">Affected Services &amp; Components</h2>
+              <span class="pill pill-neutral">Active Domain</span>
+            </div>
+            <div class="chart-box"><canvas id="chartServices"></canvas></div>
+            <div id="insightServices" class="chart-insight"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Severity Breakdown (Original Logs)</h2>
+              <span class="pill pill-neutral">Active Domain</span>
+            </div>
+            <div class="chart-box"><canvas id="chartSeverity"></canvas></div>
+            <div id="insightSeverity" class="chart-insight"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Domain Coverage &amp; Evaluation Highlights</h2>
+              <span class="pill pill-neutral">Verified Results</span>
+            </div>
+            <div id="datasetCards" class="domain-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TELEMETRY & TRENDS (ALL 4 TIME-SERIES GRAPHS) -->
+      <section id="tab-trends" class="panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2 id="volChartTitle">Log Volume Over Time</h2>
+              <span class="pill pill-warn">Burst Threshold</span>
+            </div>
+            <div class="chart-box"><canvas id="chartVolume"></canvas></div>
+            <div id="insightVolume" class="chart-insight"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 id="errChartTitle">Error &amp; Warning Rate Over Time</h2>
+              <span class="pill pill-neutral">Normalized Severity</span>
+            </div>
+            <div class="chart-box"><canvas id="chartErrorRate"></canvas></div>
+            <div id="insightErrorRate" class="chart-insight"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Top 5 Event Templates Over Time</h2>
+              <span class="pill pill-neutral">Drain3 Patterns</span>
+            </div>
+            <div class="chart-box"><canvas id="chartTopTemplates"></canvas></div>
+            <div id="insightTopTemplates" class="chart-insight"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 id="tlChartTitle">Anomaly Score &amp; Detector Family Timeline</h2>
+              <span class="pill pill-info">Operating Threshold</span>
+            </div>
+            <div class="chart-box"><canvas id="chartTimeline"></canvas></div>
+            <div id="insightTimeline" class="chart-insight"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Flagged Anomalies per Time Window</h2>
+              <span class="pill pill-neutral">Test / Val / Train</span>
+            </div>
+            <div class="chart-box chart-box-sm"><canvas id="chartFlaggedBuckets"></canvas></div>
+            <div id="insightFlaggedBuckets" class="chart-insight"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Early-Warning Volume Burst Candidates</h2>
+              <span class="pill pill-warn">Traffic Spikes</span>
+            </div>
+            <div id="burstTableWrap" class="table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ANOMALIES & EVIDENCE -->
+      <section id="tab-anomalies" class="panel">
+        <div class="card toolbar">
+          <div class="toolbar-group">
+            <label class="field-label-inline" for="anomRiskFilter">Severity</label>
+            <select id="anomRiskFilter" class="control-select control-sm">
+              <option value="">All Flagged (Critical &amp; High)</option>
+              <option value="critical">CRITICAL</option>
+              <option value="high">HIGH</option>
+            </select>
+          </div>
+          <div class="toolbar-group grow">
+            <label class="field-label-inline" for="anomEntityFilter">Entity</label>
+            <input id="anomEntityFilter" class="control-input" type="text" placeholder="Search entity ID (e.g. blk_ or VM UUID)..." />
+          </div>
+          <button id="btnLoadAnoms" class="btn btn-primary">Apply Filter</button>
+        </div>
+
+        <div class="split-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Flagged Incidents</h2>
+              <span id="anomCountBadge" class="pill pill-info">0 shown</span>
+            </div>
+            <div class="table-wrap tall">
+              <table class="table" id="anomTable">
+                <thead>
+                  <tr>
+                    <th>Severity</th>
+                    <th>Entity / Window</th>
+                    <th>Score</th>
+                    <th>Incident Type</th>
+                    <th>Split</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Incident Details &amp; Supporting Evidence</h2>
+              <span class="pill pill-neutral">Grounded Logs</span>
+            </div>
+            <div id="anomDetailBody" class="subtext">Click any incident on the left to view its explanation, detector family breakdown, and supporting raw log lines.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LIVE LOG SCANNER -->
+      <section id="tab-live" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <h2>Live Log Scanner (Automatic Domain Routing)</h2>
+            <span class="pill pill-success">Read-Only Sandbox</span>
+          </div>
+
+          <div class="toolbar-wrap">
+            <select id="liveDatasetMode" class="control-select control-md">
+              <option value="auto">Auto-detect Domain (Recommended)</option>
+              <option value="hdfs">Override: HDFS</option>
+              <option value="openstack">Override: OpenStack</option>
+              <option value="apache">Override: Apache</option>
+              <option value="linux">Override: Linux</option>
+            </select>
+            <button class="btn btn-secondary" id="btnPresetMixed">Sample: All Domains + Unknown</button>
+            <button class="btn btn-secondary" id="btnPresetLinux">Sample: Linux Exploit</button>
+            <button class="btn btn-secondary" id="btnPresetHdfs">Sample: HDFS Block</button>
+            <label class="btn btn-secondary">
+              Upload .log / .txt <input type="file" id="liveFileInput" accept=".log,.txt" hidden />
+            </label>
+          </div>
+
+          <textarea id="liveLogTextarea" class="code-input" rows="7" placeholder="Paste raw system logs here..."></textarea>
+
+          <div class="toolbar-wrap">
+            <button id="btnRunScore" class="btn btn-primary">Analyze Logs</button>
+            <span class="subtext">Each line is routed deterministically to its domain model. Unrecognized text is listed separately without guessing.</span>
+          </div>
+        </div>
+
+        <div id="liveResultsContainer"></div>
+      </section>
+
+      <!-- TAB 5: HISTORICAL REPLAY -->
+      <section id="tab-replay" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Test-Split Event Replay</h2>
+              <p class="subtext">Live replay of historical logs from the held-out test split, scored in time order.</p>
+            </div>
+            <span class="pill pill-warn">LIVE REPLAY OF HISTORICAL LOGS</span>
+          </div>
+          <div class="toolbar-wrap">
+            <label class="field-label-inline">Replay Speed
+              <select id="replaySpeed" class="control-select control-sm">
+                <option value="2">2x</option>
+                <option value="5" selected>5x</option>
+                <option value="20">20x</option>
+                <option value="0">Instant</option>
+              </select>
+            </label>
+            <button id="btnStartReplay" class="btn btn-primary">Start Replay</button>
+            <button id="btnStopReplay" class="btn btn-danger" disabled>Stop</button>
+          </div>
+          <div class="chart-box chart-box-sm"><canvas id="chartReplay"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Replayed Units</h2>
+            <span id="replayCountBadge" class="pill pill-info">0 events</span>
+          </div>
+          <div id="replayFeed" class="feed"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: ROOT CAUSE & RISK -->
+      <section id="tab-day2" class="panel">
+        <div class="card toolbar">
+          <label class="field-label-inline" for="day2AnomalySelect">Target Incident</label>
+          <select id="day2AnomalySelect" class="control-select grow"></select>
+          <button id="btnRunDay2" class="btn btn-primary">Run Investigation</button>
+        </div>
+        <div id="day2RcaRiskOutput"></div>
+      </section>
+
+      <!-- TAB 7: PLAYBOOKS & AI ADVISOR -->
+      <section id="tab-advisor" class="panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Recommended Actions</h2>
+              <span class="pill pill-success">Runbook-Grounded</span>
+            </div>
+            <div id="recommendationsOutput" class="subtext">Select a domain or incident to view verified remediation actions.</div>
+          </div>
+
+          <div class="card advisor-panel">
+            <div class="card-head">
+              <h2>Incident Advisor</h2>
+              <span id="advisorModeBadge" class="pill pill-info">Tool-Grounded</span>
+            </div>
+            <div class="prompt-chips">
+              <button class="chip" data-q="Investigate the top anomaly and recommend verified actions.">Investigate top anomaly</button>
+              <button class="chip" data-q="Find logs with gethostbyname in linux">Find Linux exploit logs</button>
+              <button class="chip" data-q="Show model comparison and ablation results">Model benchmark summary</button>
+              <button class="chip" data-q="Did the Linux exploit cause the HDFS block anomaly across datasets?">Cross-dataset guardrail test</button>
+            </div>
+            <div id="advisorMessages" class="chat-history"></div>
+            <div class="chat-bar">
+              <input id="advisorInput" class="control-input" type="text" placeholder="Ask a question grounded in logs and evidence..." />
+              <button id="btnSendAdvisor" class="btn btn-primary">Ask</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: MODEL BENCHMARK -->
+      <section id="tab-models" class="panel">
+        <div id="modelsOutput"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app/app.js"></script>
+</body>
+</html>
