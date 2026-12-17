@@ -1,0 +1,97 @@
+<section class="page-anomalies">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Anomalies</h1>
+      <p class="page-subtitle">What looked abnormal, where and when, which detectors agreed, and the exact log lines that prove it (Milestone 2).</p>
+    </div>
+  </div>
+
+  <div id="an-empty"></div>
+
+  <div id="an-content">
+    <div class="section" id="an-swim-section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="grid"></i><span>Anomaly Swim Lanes</span></div>
+        <span class="section-caption" id="an-swim-caption">Services × time windows · click any active cell to open its Evidence Drawer</span>
+      </div>
+      <div class="card">
+        <div class="chart-box" id="an-swim-chart"></div>
+        <div class="chart-guide">
+          <div><strong>Purpose:</strong> Displays a Services × Time heatmap where cell intensity reflects the maximum fused anomaly score in each window.</div>
+          <div><strong>Why it matters:</strong> Shows at a glance which services went abnormal at the same time and lets you click any cell to inspect its raw log evidence.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="activity"></i><span>Metric with Normal Band</span></div>
+        <span class="section-caption">Observed telemetry against shaded baseline median ± k·MAD envelope</span>
+      </div>
+      <div class="card">
+        <div class="pattern-toolbar">
+          <div class="field">
+            <label class="field-label" for="an-band-service">Service</label>
+            <select id="an-band-service" class="select" style="min-width:210px"></select>
+          </div>
+          <div class="field">
+            <span class="field-label">Metric</span>
+            <div class="segmented" id="an-band-metric" role="group" aria-label="Metric selector"></div>
+          </div>
+        </div>
+        <div class="chart-box" id="an-band-chart"></div>
+        <div class="chart-guide">
+          <div><strong>Purpose:</strong> Plots a service's live metric (error rate, log volume, latency p95, or RAM %) against its shaded baseline median ± k·MAD normal envelope.</div>
+          <div><strong>Why it matters:</strong> Proves visually how far an anomalous reading departed from the service's own learned normal behavior rather than relying on a hard-coded threshold.</div>
+        </div>
+      </div>
+      <div id="an-band-table" style="margin-top:10px"></div>
+    </div>
+
+    <div class="section grid grid-split-3-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Anomaly Score &amp; Detector Family Timeline</div>
+          <span class="section-caption">Fused vote share vs operating threshold + D1 (Stat), D2 (Pattern), D3 (PCA), D4 (IForest)</span>
+        </div>
+        <div class="chart-box" id="an-detector-timeline-chart"></div>
+        <div class="section-caption" id="an-detector-timeline-note" style="margin-top:8px"></div>
+        <div class="chart-guide">
+          <div><strong>Purpose:</strong> Plots the fused ensemble score over time against the operating threshold alongside each detector family (D1 statistical, D2 pattern novelty, D3 PCA, D4 IsolationForest).</div>
+          <div><strong>Why it matters:</strong> Provides instant explainability: whenever the fused score crosses the threshold, you can see exactly which detector families triggered it.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Flagged Anomalies per Time Window</div>
+          <span class="section-caption">Isolated spikes vs clustered incident waves</span>
+        </div>
+        <div class="chart-box" id="an-flagged-bar-chart"></div>
+        <div class="section-caption" id="an-flagged-bar-note" style="margin-top:8px"></div>
+        <div class="chart-guide">
+          <div><strong>Purpose:</strong> Counts how many flagged anomalies (and S5 normal volume spikes) occurred in each time window.</div>
+          <div><strong>Why it matters:</strong> Helps operators distinguish isolated one-off blips from clustered, ongoing incident waves in time.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="shield-alert"></i><span>Detected Anomalies</span></div>
+        <span class="section-caption" id="an-table-count">Click any row to inspect signals, detector votes, raw log lines, and BubbleUp diff</span>
+      </div>
+      <div class="card">
+        <div class="pattern-toolbar">
+          <div class="segmented" id="an-filter-mode" role="group" aria-label="Anomaly verdict filter">
+            <button type="button" data-mode="real" class="active">Real anomalies</button>
+            <button type="button" data-mode="normal">Normal spikes</button>
+            <button type="button" data-mode="all">All</button>
+          </div>
+          <input type="text" class="input" id="an-search" placeholder="Filter by ID, service, detector, or signal…">
+        </div>
+        <div id="an-table-host"></div>
+      </div>
+    </div>
+  </div>
+</section>

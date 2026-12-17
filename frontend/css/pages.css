@@ -1,0 +1,521 @@
+/* Page-specific layouts and widgets */
+
+/* ---------------- Banners (Pipeline & Demo) ---------------- */
+.banner {
+  background: var(--bg-card);
+  border: 1px solid var(--purple-border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.banner-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.demo-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+
+.demo-step-pill {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.demo-step-pill.current {
+  border-color: var(--purple);
+  background: var(--purple-dim);
+  color: var(--text-main);
+  font-weight: 650;
+}
+
+/* ---------------- Overview: Service Health & Top Risks ---------------- */
+.service-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 175px;
+}
+
+.service-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.service-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+  font-size: 0.92rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.risk-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.risk-card-actions {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------------- Explore: Key Events & Patterns ---------------- */
+.key-events-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 1300px) {
+  .key-events-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .key-events-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.key-event-tile {
+  min-height: 102px;
+  cursor: pointer;
+}
+
+.key-event-tile:hover {
+  border-color: var(--border-strong);
+}
+
+.pattern-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.pattern-toolbar .input {
+  flex: 1 1 260px;
+}
+
+/* ---------------- Incidents: Master-Detail, RCA Strip, Graph, Timeline ---------------- */
+.incident-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 760px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.incident-item {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.incident-item.selected {
+  box-shadow: inset 2px 0 0 var(--text-main);
+  border-color: var(--border-strong);
+}
+
+.rca-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr) 26px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+
+.rca-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-subtle);
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+.rca-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rca-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* the strip sits in the detail column next to the incident list, so it stacks well before the page is narrow */
+@media (max-width: 1440px) {
+  .rca-strip {
+    grid-template-columns: 1fr;
+  }
+  .rca-arrow {
+    transform: rotate(90deg);
+    height: 20px;
+  }
+}
+
+.evidence-graph-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+.evidence-graph-svg {
+  display: block;
+  min-width: 100%;
+  height: auto;
+}
+
+.timeline-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  padding-left: 16px;
+}
+
+.timeline-feed::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--border-strong);
+}
+
+.timeline-entry {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timeline-entry::before {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 16px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--purple);
+  border: 2px solid var(--bg-main);
+}
+
+/* ---------------- Predictions: Action Rows ---------------- */
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.action-row + .action-row {
+  margin-top: 10px;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------------- Ask LogPulse: AI Command Chat ---------------- */
+.ask-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: calc(100vh - 230px);
+}
+
+.starter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 960px) {
+  .starter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.starter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 15px;
+  transition: border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+
+.starter-card:hover {
+  border-color: var(--purple-border);
+  box-shadow: none;
+  border-color: var(--purple-border);
+  transform: translateY(-2px);
+}
+
+.chat-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.chat-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.chat-msg.user {
+  align-self: flex-end;
+  max-width: 78%;
+  background: var(--bg-card);
+  border: 1px solid var(--purple-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 4px var(--radius-lg);
+  padding: 12px 16px;
+}
+
+.chat-msg.assistant {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+}
+
+.chat-answer-text {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 0.93rem;
+}
+
+.chat-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chat-citations {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chat-composer {
+  position: sticky;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--purple-border);
+  border-radius: var(--radius-lg);
+  padding: 8px 10px 8px 16px;
+  box-shadow: var(--shadow-elevated);
+}
+
+.chat-composer input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 0.94rem;
+}
+
+/* ---------------- Validation: Confusion Matrix & Scenarios ---------------- */
+.confusion-grid {
+  display: grid;
+  grid-template-columns: 100px repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+  margin-top: 10px;
+}
+
+.confusion-axis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.scenario-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+}
+
+.scenario-row + .scenario-row {
+  margin-top: 8px;
+}
+
+/* ---------------- PLPE Visual Pipeline & Worker Pool Cards ---------------- */
+.plpe-flow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  margin-bottom: 14px;
+}
+
+.plpe-stage {
+  flex: 1 1 155px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-width: 145px;
+}
+
+.plpe-stage-accent {
+  border-color: var(--purple);
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.25);
+}
+
+.plpe-stage-muted {
+  opacity: 0.6;
+}
+
+.plpe-stage-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.plpe-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--bg-elevated, rgba(255, 255, 255, 0.08));
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.plpe-stage-title {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.plpe-stage-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.plpe-arrow {
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 14px;
+  user-select: none;
+}
+
+.plpe-workers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 12px;
+}
+
+.plpe-worker-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.plpe-worker-parallel {
+  border-left: 3px solid var(--good, #22c55e);
+}
+
+.plpe-worker-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.plpe-worker-name {
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.plpe-worker-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.plpe-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.plpe-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.plpe-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--purple, #8b5cf6);
+}

@@ -1,0 +1,86 @@
+<section class="page-live">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Live Stream</h1>
+      <p class="page-subtitle">Real-time HTTP log ingestion (<code class="mono">POST /api/logs</code>). The four agents re-run on what was received every few seconds.</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="btn btn-primary" id="live-analyze-btn">
+        <i data-lucide="play"></i>
+        <span>Analyse Now</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="live-error"></div>
+
+  <div class="section">
+    <div class="grid grid-4" id="live-kpis"></div>
+  </div>
+
+  <div class="section card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Live Replay Score Stream</div>
+        <div class="section-caption" id="live-replay-caption">Chronological fused window scores against the operating threshold — click Play Replay to stream units in time order</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm btn-cyan" id="live-replay-play">
+          <i data-lucide="play"></i>
+          <span>Play Replay</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="live-replay-reset">
+          <i data-lucide="rotate-ccw"></i>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+    <div class="chart-box" id="live-replay-chart"></div>
+    <div class="chart-guide">
+      <div><strong>Purpose:</strong> Streams chronological window fused anomaly scores against the operating threshold as logs arrive or replay in time order.</div>
+      <div><strong>Why it matters:</strong> Demonstrates continuous real-time scoring and alerting without future data leakage, letting operators watch incidents trigger live.</div>
+    </div>
+  </div>
+
+  <div class="section grid grid-split-2-3">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Active Sources</div>
+        <span class="section-caption">Shipped log streams</span>
+      </div>
+      <div id="live-sources-table"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Recent Analyses</div>
+        <span class="section-caption">Auto-polling every 3s</span>
+      </div>
+      <div id="live-runs-table"></div>
+    </div>
+  </div>
+
+  <div class="section card card-accent-cyan">
+    <div class="card-header">
+      <div class="card-title">Send Log Lines Directly</div>
+      <span class="section-caption">Test live ingestion right from the browser</span>
+    </div>
+    <form id="live-send-form" style="display:flex;flex-direction:column;gap:12px">
+      <div class="field" style="max-width:340px">
+        <label class="field-label" for="live-source-input">Source (file / stream name)</label>
+        <input type="text" id="live-source-input" class="input mono" value="manual.log" required>
+      </div>
+      <div class="field">
+        <label class="field-label" for="live-lines-input">Log lines (one per line)</label>
+        <textarea id="live-lines-input" class="textarea" rows="6" placeholder="2026-12-08 11:00:01 ERROR nova-compute Connection refused to db-01&#10;2026-12-08 11:00:02 WARN nova-api Request latency 4200ms"></textarea>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button type="submit" class="btn btn-cyan" id="live-send-btn">
+          <i data-lucide="upload"></i>
+          <span>Send Log Lines</span>
+        </button>
+        <span class="section-caption" id="live-send-feedback"></span>
+      </div>
+    </form>
+  </div>
+</section>

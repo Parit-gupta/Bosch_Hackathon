@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Data and generated outputs (never commit)
+data/raw/*
+!data/raw/.gitkeep
+data/*.duckdb
+data/*.duckdb.wal
+data/live/
+artifacts/*
+!artifacts/.gitkeep
+out/*.parquet
+
+# Editors / notebooks / local agent and tool caches
+.claude/
+.sf/
+.vscode/
+.idea/
+.ipynb_checkpoints/

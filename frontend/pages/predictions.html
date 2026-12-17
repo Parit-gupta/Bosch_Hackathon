@@ -1,0 +1,65 @@
+<section class="page-predictions">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Predictions</h1>
+      <p class="page-subtitle">Which service is heading for trouble, how soon, why, and what to do about it. Approve only records your decision; nothing is executed.</p>
+    </div>
+  </div>
+
+  <div id="pr-empty"></div>
+
+  <div id="pr-content">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="gauge"></i><span>Service Risk Scores</span></div>
+        <span class="section-caption">Highest-risk forecast per service · click Details to inspect</span>
+      </div>
+      <div class="grid grid-4" id="pr-cards"></div>
+    </div>
+
+    <div class="section card card-accent-purple">
+      <div class="pattern-toolbar" style="margin-bottom:10px">
+        <div class="field" style="flex:1 1 320px">
+          <label class="field-label" for="pr-select">Inspect Prediction</label>
+          <select id="pr-select" class="select"></select>
+        </div>
+        <button type="button" class="btn btn-cyan" id="pr-evidence-btn">
+          <i data-lucide="file-text"></i>
+          <span>Evidence Drawer</span>
+        </button>
+      </div>
+      <div id="pr-detail-head" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="trending-up"></i><span>Indicative Forecast (Trend / EWMA)</span></div>
+        <span class="badge badge-warning">Indicative · not validated</span>
+      </div>
+      <div class="section-caption" style="margin-bottom:10px" id="pr-forecast-caption">Actual telemetry (solid) · short-term projection (dashed) · confidence band · warning/failure threshold</div>
+      <div class="grid grid-2" id="pr-forecasts"></div>
+      <div class="chart-guide">
+        <div><strong>Purpose:</strong> Projects short-term metric trends (linear extrapolation or indicative EWMA) with a widening confidence band compared against a documented warning/failure threshold.</div>
+        <div><strong>Why it matters:</strong> Estimates when a rising trend might cross an alarm threshold so teams can act early—explicitly labelled indicative and not validated so predictive accuracy is never overstated.</div>
+      </div>
+    </div>
+
+    <div class="section grid grid-split-2-3">
+      <div>
+        <div class="section-header">
+          <div class="section-title"><i data-lucide="help-circle"></i><span>Why</span></div>
+          <span class="section-caption">Top scoring risk drivers</span>
+        </div>
+        <div id="pr-why" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <div>
+        <div class="section-header">
+          <div class="section-title"><i data-lucide="check-square"></i><span>What Next</span></div>
+          <span class="section-caption">Human-in-the-loop recommendations · never auto-executed</span>
+        </div>
+        <div id="pr-actions"></div>
+      </div>
+    </div>
+  </div>
+</section>

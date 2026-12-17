@@ -1,0 +1,117 @@
+<section class="page-explore">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Explore</h1>
+      <p class="page-subtitle">What the logs are, what is in them, and which message patterns matter (Milestone 1).</p>
+    </div>
+  </div>
+
+  <div id="ex-empty"></div>
+
+  <div id="ex-content">
+    <div class="section grid grid-split-3-2">
+      <div class="card card-accent-cyan" id="ex-profile-card"></div>
+      <div class="card card-accent-purple" id="ex-levels-card"></div>
+    </div>
+
+    <div class="section grid grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Log Volume Over Time (Burst Threshold)</div>
+          <span class="section-caption">Dashed line = Mean + 2×Std burst threshold</span>
+        </div>
+        <div class="chart-box" id="ex-vol-burst-chart"></div>
+        <div class="section-caption" id="ex-vol-burst-note" style="margin-top:8px"></div>
+        <div class="chart-guide">
+          <div><strong>Purpose:</strong> Tracks total log lines per time bucket against a dashed Mean + 2×Std burst threshold.</div>
+          <div><strong>Why it matters:</strong> Any spike crossing the dashed line is an early-warning volume burst that helps spot traffic floods, retry storms, or crash loops.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Error &amp; Warning Rate Over Time</div>
+          <span class="section-caption">% of lines tagged ERROR or WARN per window</span>
+        </div>
+        <div class="chart-box" id="ex-err-warn-chart"></div>
+        <div class="section-caption" id="ex-err-warn-note" style="margin-top:8px"></div>
+        <div class="chart-guide">
+          <div><strong>Purpose:</strong> Shows the percentage of logs in each time window explicitly tagged as ERROR or WARN.</div>
+          <div><strong>Why it matters:</strong> Separates normal high traffic from actual failure surges—and stays at 0% on logs without severity tags, showing why template and ML detectors are needed.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="bar-chart-3"></i><span>Volume by Level</span></div>
+        <label class="toggle-label">
+          <input type="checkbox" class="toggle-input" id="ex-hide-info">
+          <span>Hide INFO (show warnings &amp; errors at their own scale)</span>
+        </label>
+      </div>
+      <div class="card">
+        <div class="chart-box" id="ex-volume-chart"></div>
+        <div class="chart-guide">
+          <div><strong>Purpose:</strong> Breaks down log counts per time window stacked by severity level, with a toggle to hide routine INFO lines.</div>
+          <div><strong>Why it matters:</strong> Reveals whether warnings and errors accumulated steadily inside normal traffic or spiked suddenly together.</div>
+        </div>
+      </div>
+      <div id="ex-volume-table" style="margin-top:10px"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="waves"></i><span>Top 5 Event Templates Over Time</span></div>
+        <div class="segmented" id="ex-drift-mode" role="group" aria-label="Template chart unit">
+          <button type="button" data-unit="pct" class="active">% of lines</button>
+          <button type="button" data-unit="count">Line count</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Top 5 Drain3 Templates Over Time</div>
+        <div class="chart-box" id="ex-top5-chart"></div>
+        <div class="section-caption" id="ex-top5-note" style="margin-top:8px"></div>
+        <div class="chart-guide">
+          <div><strong>Purpose:</strong> Tracks how frequently the top 5 Drain3-extracted log templates occur over time (as % share or raw line count).</div>
+          <div><strong>Why it matters:</strong> Drain3 turns raw log lines into structured patterns; this graph shows which recurring operations drive load or suddenly spike during an incident.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="zap"></i><span>Key Events</span></div>
+        <span class="section-caption">Click any category card to filter the pattern explorer below</span>
+      </div>
+      <div class="key-events-grid" id="ex-key-events"></div>
+      <div class="section-caption" id="ex-guessed-note" style="margin-top:8px"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="list-filter"></i><span>Pattern Explorer</span></div>
+        <span class="section-caption" id="ex-pattern-count"></span>
+      </div>
+
+      <div class="card">
+        <div class="pattern-toolbar">
+          <input type="text" class="input" id="ex-pattern-search" placeholder="Search patterns (text, regex, or level:ERROR)">
+          <div class="segmented" id="ex-pattern-sort" role="group" aria-label="Sort patterns">
+            <button type="button" data-sort="lines" class="active">Most lines</button>
+            <button type="button" data-sort="newest">Newest</button>
+            <button type="button" data-sort="errors">Errors first</button>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" class="toggle-input" id="ex-pattern-exclude">
+            <span>Exclude matches</span>
+          </label>
+        </div>
+
+        <div id="ex-patterns-table"></div>
+      </div>
+
+      <div id="ex-pattern-detail" style="margin-top:14px"></div>
+    </div>
+  </div>
+</section>

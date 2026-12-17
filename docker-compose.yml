@@ -1,0 +1,59 @@
+# docker compose up --build   ->  dashboard http://localhost:8501 · live API http://localhost:8000 (docs at /docs)
+#
+# seed       runs all four agents once (full OpenStack from ./data/raw if present, else the committed 2k sample)
+# api        live mode: receives logs over HTTP and re-runs the agents every 15 s
+# dashboard  Streamlit; reads the same database and shows the live stream status
+# Change host ports with LOGPULSE_API_PORT / LOGPULSE_DASHBOARD_PORT (e.g. in .env) if 8000 or 8501 is taken.
+# Claude: set LLM_PROVIDER=anthropic and ANTHROPIC_API_KEY in .env (never baked into the image).
+name: logpulse
+
+x-logpulse: &logpulse
+  build: .
+  image: logpulse:latest
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    LOGPULSE_DB: /app/state/logpulse.duckdb
+    LOGPULSE_ARTIFACTS: /app/state/artifacts
+    LOGPULSE_LIVE: /app/state/live
+    # LLM_PROVIDER=ollama: reach the Ollama app running on the host machine
+    OLLAMA_URL: ${OLLAMA_URL_DOCKER:-http://host.docker.internal:11434}
+  volumes:
+    - state:/app/state
+    - ./data/raw:/app/data/raw:ro
+
+services:
+  seed:
+    <<: *logpulse
+    command: ["sh", "-c", "python -m logpulse run data/raw/OpenStack || python -m logpulse run data/sample/OpenStack_2k.log"]
+    restart: "no"
+
+  api:
+    <<: *logpulse
+    command: ["python", "-m", "logpulse", "serve", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["${LOGPULSE_API_PORT:-8000}:8000"]
+    depends_on:
+      seed: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  dashboard:
+    <<: *logpulse
+    environment:
+      LOGPULSE_DB: /app/state/logpulse.duckdb
+      LOGPULSE_ARTIFACTS: /app/state/artifacts
+      LOGPULSE_LIVE: /app/state/live
+      LOGPULSE_API_URL: http://api:8000
+    ports: ["${LOGPULSE_DASHBOARD_PORT:-8501}:8501"]
+    depends_on:
+      seed: {condition: service_completed_successfully}
+      api: {condition: service_healthy}
+    restart: unless-stopped
+
+volumes:
+  state:

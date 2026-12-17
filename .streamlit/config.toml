@@ -1,0 +1,26 @@
+# LogPulse dashboard theme (docs/UI-PROMPT.md §6). Dark first; Light is in the app menu (Settings -> Theme).
+[theme]
+base = "dark"
+primaryColor = "#338ced"
+backgroundColor = "#0b0b0b"
+secondaryBackgroundColor = "#191919"
+textColor = "#efefef"
+font = "sans serif"
+
+[theme.dark]
+primaryColor = "#338ced"
+backgroundColor = "#0b0b0b"
+secondaryBackgroundColor = "#191919"
+textColor = "#efefef"
+
+[theme.light]
+primaryColor = "#257de0"
+backgroundColor = "#f9f9f9"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#191919"
+
+[client]
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false

@@ -1,0 +1,34 @@
+<section class="page-ask">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Ask LogPulse</h1>
+      <p class="page-subtitle">Ask about your logs in plain English. Every answer cites the anomaly, incident, prediction, and exact log line behind it. It recommends; it never runs anything.</p>
+    </div>
+    <div class="page-actions" id="ask-mode-slot"></div>
+  </div>
+
+  <div id="ask-empty"></div>
+
+  <div id="ask-content" class="ask-shell">
+    <div id="ask-suggested-bar" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div id="ask-suggested-chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      <button type="button" class="btn btn-sm btn-ghost" id="ask-clear-btn">
+        <i data-lucide="trash-2"></i>
+        <span>Clear chat</span>
+      </button>
+    </div>
+
+    <div id="ask-starters"></div>
+
+    <div class="chat-stream" id="ask-stream"></div>
+
+    <form class="chat-composer" id="ask-form">
+      <i data-lucide="sparkles" style="width:18px;height:18px;color:var(--purple);flex-shrink:0"></i>
+      <input type="text" id="ask-input" placeholder='Ask about these logs, e.g. "What changed before the spike?"' autocomplete="off">
+      <button type="submit" class="btn btn-primary" id="ask-send-btn">
+        <i data-lucide="send"></i>
+        <span>Ask</span>
+      </button>
+    </form>
+  </div>
+</section>

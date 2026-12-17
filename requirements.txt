@@ -1,0 +1,19 @@
+# Exact pins for every laptop, CI and Docker (Python 3.11). Change only on Madhav's PC (CLAUDE.md §8 rule 9).
+# pandas stays on 2.3.3: Windows Smart App Control on Madhav's PC blocks the pandas 3.1.2 DLL (DECISIONS.md).
+pandas==2.3.3
+numpy==2.4.6
+pyarrow==26.0.1
+duckdb==2.0.0  # 2.0.1's DLL became blocked by Smart App Control on 7 Dec (DECISIONS.md)
+drain3==0.9.11
+scikit-learn==1.9.1
+plotly==7.2.0
+matplotlib==3.11.2
+streamlit==1.68.0
+langgraph==1.2.25
+pydantic==2.14.4
+python-dotenv==1.2.4
+anthropic==2.17.0   # runtime LLM: Claude (LLM_PROVIDER=anthropic); optional at run time
+PyYAML==6.0.4
+fastapi==0.165.2   # live mode: logs arrive over HTTP (python -m logpulse serve)
+uvicorn==0.55.0
+pytest==9.2.0

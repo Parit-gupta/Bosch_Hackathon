@@ -1,0 +1,90 @@
+<section class="page-overview">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Overview</h1>
+      <p class="page-subtitle">Is anything wrong, where, how bad, how soon, and why.</p>
+      <div class="section-caption mono" id="ov-run-meta"></div>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="btn btn-cyan" id="ov-demo-btn" title="Walk through the guided five-step incident path">
+        <i data-lucide="presentation"></i>
+        <span>Guided walkthrough</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="ov-empty"></div>
+
+  <div id="ov-content">
+    <div class="section">
+      <div class="grid grid-kpis" id="ov-kpis"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="activity"></i><span>Service Health</span></div>
+        <span class="section-caption">Worst status of open anomalies &amp; risk score · click a service to drill into anomalies</span>
+      </div>
+      <div class="grid grid-4" id="ov-services"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="flame"></i><span>Top Risks Now</span></div>
+        <span class="section-caption">Highest-risk services requiring human review</span>
+      </div>
+      <div class="grid grid-3" id="ov-risks"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="pie-chart"></i><span>Where Risk &amp; Severity Sit</span></div>
+        <span class="section-caption">Risk distribution across services, affected components, and original log severity breakdown</span>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="card-title">Risk Distribution by Service</div>
+          <div class="chart-box" id="ov-risk-dist-chart"></div>
+          <div class="section-caption" id="ov-risk-dist-note" style="margin-top:8px"></div>
+          <div class="chart-guide">
+            <div><strong>Purpose:</strong> Shows the count of High, Medium, and Low risk ratings across every service using calibrated thresholds.</div>
+            <div><strong>Why it matters:</strong> Lets you compare incident severity across isolated services at a glance without mixing unrelated systems.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Affected Services &amp; Components</div>
+          <div class="chart-box" id="ov-affected-chart"></div>
+          <div class="section-caption" id="ov-affected-note" style="margin-top:8px"></div>
+          <div class="chart-guide">
+            <div><strong>Purpose:</strong> Ranks the top services and components generating flagged anomalies, split by Critical, Major, and Minor severity.</div>
+            <div><strong>Why it matters:</strong> Pinpoints which exact subsystem is failing or noisy so operators know where to investigate first.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Severity Breakdown (Original Logs)</div>
+          <div class="chart-box" id="ov-severity-chart"></div>
+          <div class="section-caption" id="ov-severity-note" style="margin-top:8px"></div>
+          <div class="chart-guide">
+            <div><strong>Purpose:</strong> Displays the share of raw log severity levels (INFO, WARN, ERROR, FATAL, etc.) present in the original logs.</div>
+            <div><strong>Why it matters:</strong> Reveals when raw logs lack explicit ERROR/WARN tags—explaining why simple keyword grep fails and why Drain3 templates + ML are needed.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="line-chart"></i><span>Anomaly Timeline</span></div>
+        <span class="section-caption">Log volume per window with severity markers · use the brush tool to set global time range, click any marker for evidence</span>
+      </div>
+      <div class="card">
+        <div class="chart-box" id="ov-timeline-chart"></div>
+        <div class="chart-guide">
+          <div><strong>Purpose:</strong> Plots total log volume per time window overlaid with severity-coded anomaly markers.</div>
+          <div><strong>Why it matters:</strong> Shows exactly when anomalies struck relative to overall traffic, and lets you brush-select a time window to scope every page.</div>
+        </div>
+      </div>
+      <div id="ov-timeline-table" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-projector="false">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LogPulse</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="stylesheet" href="./css/theme.css">
+  <link rel="stylesheet" href="./css/global.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/pages.css">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <a href="#/overview" class="brand" title="LogPulse">
+          <img src="./assets/logo.svg" alt="LogPulse logo" class="brand-logo">
+          <span class="brand-text">
+            <span class="brand-name">LogPulse</span>
+            <span class="brand-tag">v1 · 4 agents</span>
+          </span>
+        </a>
+        <button type="button" class="btn btn-ghost btn-icon sidebar-collapse-btn" id="sidebar-collapse-btn"
+                title="Collapse sidebar" aria-label="Toggle sidebar collapse">
+          <i data-lucide="panel-left-close"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-group">
+          <div class="nav-group-label">Monitor</div>
+          <a class="nav-item" href="#/overview" data-route="overview" title="Overview (g o)">
+            <i data-lucide="layout-dashboard"></i>
+            <span class="nav-label">Overview</span>
+            <span class="nav-kbd">g o</span>
+          </a>
+          <a class="nav-item" href="#/explore" data-route="explore" title="Explore (g e)">
+            <i data-lucide="search"></i>
+            <span class="nav-label">Explore</span>
+            <span class="nav-kbd">g e</span>
+          </a>
+          <a class="nav-item" href="#/anomalies" data-route="anomalies" title="Anomalies (g a)">
+            <i data-lucide="shield-alert"></i>
+            <span class="nav-label">Anomalies</span>
+            <span class="nav-kbd">g a</span>
+          </a>
+          <a class="nav-item" href="#/incidents" data-route="incidents" title="Incidents (g i)">
+            <i data-lucide="git-branch"></i>
+            <span class="nav-label">Incidents</span>
+            <span class="nav-kbd">g i</span>
+          </a>
+          <a class="nav-item" href="#/predictions" data-route="predictions" title="Predictions (g p)">
+            <i data-lucide="trending-up"></i>
+            <span class="nav-label">Predictions</span>
+            <span class="nav-kbd">g p</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Intelligence</div>
+          <a class="nav-item" href="#/ask" data-route="ask" title="Ask LogPulse (g q)">
+            <i data-lucide="sparkles"></i>
+            <span class="nav-label">Ask LogPulse</span>
+            <span class="nav-kbd">g q</span>
+          </a>
+          <a class="nav-item" href="#/agents" data-route="agents" title="Agents (g g)">
+            <i data-lucide="cpu"></i>
+            <span class="nav-label">Agents</span>
+            <span class="nav-kbd">g g</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">System</div>
+          <a class="nav-item" href="#/validation" data-route="validation" title="Validation (g v)">
+            <i data-lucide="check-circle-2"></i>
+            <span class="nav-label">Validation</span>
+            <span class="nav-kbd">g v</span>
+          </a>
+          <a class="nav-item" href="#/live" data-route="live" title="Live Stream (g l)">
+            <i data-lucide="radio"></i>
+            <span class="nav-label">Live Stream</span>
+            <span class="nav-kbd">g l</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="cmdk-trigger" id="cmdk-open-btn" title="Open Command Palette (Ctrl+K)">
+          <span style="display:inline-flex;align-items:center;gap:8px">
+            <i data-lucide="command" style="width:15px;height:15px;color:var(--purple)"></i>
+            <span class="sidebar-footer-text">Command Palette</span>
+          </span>
+          <span class="nav-kbd">Ctrl K</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar" id="topbar">
+        <div class="topbar-row">
+          <div class="topbar-left">
+            <button type="button" class="btn btn-ghost btn-icon mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">
+              <i data-lucide="menu"></i>
+            </button>
+            <select id="dataset-select" class="select" aria-label="Dataset" title="Select dataset to analyse" style="min-width:230px"></select>
+            <select id="workers-select" class="select" aria-label="PLPE Workers" title="Parallel Log Processing Engine worker count" style="min-width:132px">
+              <option value="">Workers: Auto</option>
+              <option value="1">1 worker (Seq)</option>
+              <option value="2">2 workers</option>
+              <option value="4">4 workers</option>
+              <option value="8">8 workers</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="run-pipeline-btn" title="Run all four agents on the selected dataset">
+              <i data-lucide="play"></i>
+              <span>Run pipeline</span>
+            </button>
+            <div class="segmented" id="range-presets" role="group" aria-label="Time range preset">
+              <button type="button" data-preset="All" class="active">All</button>
+              <button type="button" data-preset="Last 1 h">Last 1 h</button>
+              <button type="button" data-preset="Last 15 min">Last 15 min</button>
+              <button type="button" data-preset="Custom">Custom</button>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <div id="llm-status-slot"></div>
+            <button type="button" class="btn btn-ghost btn-icon" id="theme-toggle-btn" title="Switch Dark / Light theme" aria-label="Toggle theme">
+              <i data-lucide="sun"></i>
+            </button>
+            <label class="toggle-label" title="Projector mode: 18px base text, taller rows, hides secondary panels">
+              <input type="checkbox" class="toggle-input" id="projector-toggle">
+              <span>Projector</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="scope-row" id="scope-row">
+          <div class="scope-controls">
+            <div class="multiselect" id="service-multiselect">
+              <button type="button" class="btn btn-sm" id="service-multiselect-btn" aria-expanded="false">
+                <i data-lucide="layers"></i>
+                <span id="service-multiselect-label">All services</span>
+                <i data-lucide="chevron-down"></i>
+              </button>
+              <div class="multiselect-menu" id="service-multiselect-menu" role="listbox" aria-label="Filter by services"></div>
+            </div>
+
+            <div class="hidden" id="custom-range-wrap" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <input type="datetime-local" id="custom-start" class="input" aria-label="Custom start time" step="1">
+              <span class="muted">→</span>
+              <input type="datetime-local" id="custom-end" class="input" aria-label="Custom end time" step="1">
+              <button type="button" class="btn btn-sm btn-cyan" id="custom-apply-btn">Apply</button>
+            </div>
+          </div>
+
+          <div class="scope-summary" id="scope-summary">No analysed run yet</div>
+        </div>
+      </header>
+
+      <div class="global-banners" id="global-banners"></div>
+
+      <main class="page-canvas" id="page-canvas" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Global Evidence Slide-over Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="evidence-drawer" id="evidence-drawer" aria-label="Evidence Drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div id="drawer-header-content" style="min-width:0;flex:1"></div>
+      <button type="button" class="btn btn-ghost btn-icon" id="drawer-close-btn" aria-label="Close Evidence Drawer" title="Close (Esc)">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Ctrl+K Command Palette -->
+  <div class="modal-backdrop" id="cmdk-backdrop" aria-hidden="true">
+    <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="Command Palette">
+      <div class="cmdk-input-wrap">
+        <i data-lucide="search" style="width:18px;height:18px;color:var(--purple)"></i>
+        <input type="text" id="cmdk-input" class="cmdk-input" placeholder="Jump to page, service, anomaly ID, or action..." autocomplete="off">
+        <span class="nav-kbd">Esc</span>
+      </div>
+      <div class="cmdk-list" id="cmdk-list"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

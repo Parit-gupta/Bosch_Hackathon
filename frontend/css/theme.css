@@ -1,0 +1,127 @@
+/* LogPulse design tokens.
+   Neutral greys, one blue accent, and the four status colours used by the Streamlit dashboard
+   (app/ui/theme.py: validated for colour-blind separation in both themes). Variable names are kept from the
+   first version of this frontend so every component and chart reads the same tokens:
+   --purple = accent, --cyan = second series, --lime / --amber / --orange / --coral = good / warning / serious / critical. */
+:root {
+  /* Surfaces (dark default) */
+  --bg-main: #0b0b0b;
+  --bg-secondary: #0f0f0f;
+  --bg-card: #141414;
+  --bg-elevated: #1b1b1b;
+  --bg-glass: #0f0f0f;
+  --bg-hover: rgba(255, 255, 255, 0.045);
+  --bg-wash: rgba(255, 255, 255, 0.03);
+
+  /* Accent and series */
+  --purple: #338ced;
+  --purple-dim: rgba(51, 140, 237, 0.12);
+  --purple-border: rgba(51, 140, 237, 0.45);
+  --cyan: #00a888;
+  --cyan-dim: rgba(0, 168, 136, 0.12);
+  --cyan-border: rgba(0, 168, 136, 0.40);
+
+  /* Status (always shown with an icon or a word, never colour alone) */
+  --lime: #0aac23;
+  --lime-dim: rgba(10, 172, 35, 0.14);
+  --amber: #fbb315;
+  --amber-dim: rgba(251, 179, 21, 0.14);
+  --orange: #f18a59;
+  --orange-dim: rgba(241, 138, 89, 0.14);
+  --coral: #dc3c3d;
+  --coral-dim: rgba(220, 60, 61, 0.15);
+  /* status text: readable on the card surface (fills stay the status colour) */
+  --lime-ink: #53c556;
+  --amber-ink: #fbb315;
+  --orange-ink: #f18a59;
+  --coral-ink: #eb6263;
+
+  /* Ink and lines */
+  --text-main: #ededed;
+  --text-muted: #a0a0a0;
+  --text-subtle: #6f6f6f;
+  --border: #242424;
+  --border-strong: #333333;
+  --grid-line: rgba(255, 255, 255, 0.06);
+  --axis-line: #3d3d3d;
+  --pill-ink: #0b0b0b;
+
+  /* Type: system fonts only (no web-font download, renders offline) */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --font-base: 14px;
+  --row-height: 36px;
+
+  /* Layout */
+  --sidebar-w: 220px;
+  --sidebar-collapsed-w: 60px;
+  --topbar-min-h: 56px;
+  --drawer-w: 560px;
+
+  /* Shape: hairlines, small radius, no shadows or glows */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+  --shadow-card: none;
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --glow-purple: 0 0 0 1px var(--purple-border);
+  --glow-cyan: 0 0 0 1px var(--cyan-border);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 100ms;
+  --dur-med: 160ms;
+}
+
+[data-theme="light"] {
+  --bg-main: #f9f9f9;
+  --bg-secondary: #f3f3f3;
+  --bg-card: #ffffff;
+  --bg-elevated: #f6f6f6;
+  --bg-glass: #ffffff;
+  --bg-hover: rgba(11, 11, 11, 0.04);
+  --bg-wash: rgba(11, 11, 11, 0.025);
+
+  --purple: #257de0;
+  --purple-dim: rgba(37, 125, 224, 0.10);
+  --purple-border: rgba(37, 125, 224, 0.40);
+  --cyan: #00b894;
+  --cyan-dim: rgba(0, 184, 148, 0.10);
+  --cyan-border: rgba(0, 184, 148, 0.40);
+
+  --lime: #0aac23;
+  --lime-dim: rgba(10, 172, 35, 0.10);
+  --amber: #fbb315;
+  --amber-dim: rgba(251, 179, 21, 0.14);
+  --orange: #f18a59;
+  --orange-dim: rgba(241, 138, 89, 0.12);
+  --coral: #dc3c3d;
+  --coral-dim: rgba(220, 60, 61, 0.10);
+  --lime-ink: #006c10;
+  --amber-ink: #7a5200;
+  --orange-ink: #a8431a;
+  --coral-ink: #c02f30;
+
+  --text-main: #191919;
+  --text-muted: #5f5f5f;
+  --text-subtle: #8a8a8a;
+  --border: #e4e4e4;
+  --border-strong: #cfcfcf;
+  --grid-line: rgba(11, 11, 11, 0.07);
+  --axis-line: #c2c2c2;
+  --pill-ink: #0b0b0b;
+
+  --shadow-card: none;
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+
+/* Projector mode: readable from the back of a demo room */
+[data-projector="true"] {
+  --font-base: 18px;
+  --row-height: 46px;
+}
+
+[data-projector="true"] .secondary-panel {
+  display: none !important;
+}

@@ -1,0 +1,99 @@
+# LogPulse settings. Defaults live in src/logpulse/settings.py; values here override them.
+# Change a value only with a DECISIONS.md line (CLAUDE.md §4).
+
+windows:
+  target_min: 150        # aim for 150-400 windows over the timeline
+  target_max: 400
+  min_seconds: 10
+  max_seconds: 3600
+
+baseline:
+  fraction: 0.35         # quietest contiguous 35 % of the timeline
+  mode: quietest         # quietest | earliest
+  min_minutes: 60        # shorter normal period -> every anomaly "needs human review"
+  min_windows: 20        # ... or fewer windows with logs in it
+
+drain:
+  sim_th: 0.7            # report §8: masking + sim 0.7 + depth 5 = 0.811 grouping accuracy
+  depth: 5
+  max_children: 100
+
+detectors:
+  z_threshold: 3.5
+  z_extreme: 6.0
+  min_logs_for_rate: 5   # skip rate z-scores on windows with fewer lines
+  rare_max_count: 1      # a template seen at most this often in the baseline is "rare"
+  pca_variance: 0.95
+  pca_quantile: 0.995
+  iforest_contamination: 0.02
+  ngram_history: 10
+  ngram_topk: 9
+  random_state: 42
+
+fusion:
+  min_votes: 2
+
+evidence:
+  min_lines: 3
+  max_lines: 10
+
+correlation:
+  window_slack: 2
+  max_zooms: 3
+
+risk:
+  high: 70
+  medium: 40
+  # The score is the sum of these parts: each part = weight x a value from 0 to 1, so the parts add up to the
+  # score and the weights add up to 100. Idea from Parit's repo (weighted parts with a reason for each weight).
+  weights:
+    recent_anomalies: {weight: 35, why: "what the detectors confirmed in the last 6 windows is the strongest evidence we have"}
+    persistence: {weight: 15, why: "a problem that keeps coming back window after window is less likely to be a blip"}
+    trend: {weight: 15, why: "a metric heading for its alarm level is the only forward-looking signal; weak fits count less"}
+    recurrence: {weight: 10, why: "the same kind of anomaly seen earlier on this service suggests a pattern, not a one-off"}
+    critical: {weight: 10, why: "a high-severity anomaly or a never-seen FATAL message needs attention whatever else is true"}
+    blast_radius: {weight: 10, why: "an incident touching more services, VMs, requests or blocks hurts more if it gets worse"}
+    precursors: {weight: 5, why: "messages that came before earlier incidents; learned on the first half only, so weighted low"}
+
+llm:                     # LLM_PROVIDER=anthropic in .env turns it on; none = rules text only
+  model: claude-opus-5-5  # override with LLM_MODEL in .env
+  ollama_model: qwen3:8b  # used when LLM_PROVIDER=ollama (local, free, offline); LLM_MODEL overrides
+  ollama_timeout_s: 120  # the first call loads the model into memory
+  gemini_model: gemini-3-flash-preview  # used when LLM_PROVIDER=gemini (free tier); LLM_MODEL overrides
+  effort: low            # wording short explanations; the Advisor's tool use gets advisor_effort
+  max_tokens: 4000
+  max_calls_per_run: 10  # findings 1 + top incidents 3 + top predictions 3 + briefing 2 (+ retries)
+  top_incidents: 3       # only the most confident incidents get LLM narratives; the rest keep rules text
+  top_predictions: 3     # only High/Medium predictions, highest first
+  parallel: 3            # calls of one agent run side by side
+  timeout_s: 20
+  retries: 1
+  advisor_effort: medium
+  advisor_timeout_s: 60
+  advisor_max_turns: 4
+  advisor_max_tool_calls: 6
+
+live:                    # python -m logpulse serve: logs arrive over HTTP
+  interval_s: 15         # re-analyse every 15 s when new lines arrived
+  max_lines_per_request: 20000
+
+ingest:
+  chunk_lines: 100000
+  sniff_lines: 200
+  max_line_chars: 20000
+
+parallel:
+  enabled: true
+  min_workers: 1
+  max_workers: 4                 # measured sweet spot on Windows spawn; override with --workers for larger hosts
+  workers: null                  # null = adaptive allocation from CPU, RAM, and dataset size
+  min_bytes_for_parallel: 20971520   # ~20 MB: below this, sequential beats Windows spawn overhead
+  min_lines_for_parallel: 80000
+  chunk_lines: 50000
+  max_chunk_bytes: 16777216
+  memory_budget_mb: 1024
+  max_in_flight_multiplier: 2
+  chunk_timeout_s: 120
+  max_retries: 2
+  checkpoint_dir: null
+  keep_checkpoints_on_fail: true

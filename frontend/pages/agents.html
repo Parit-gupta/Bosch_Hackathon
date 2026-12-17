@@ -1,0 +1,81 @@
+<section class="page-agents">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Agents</h1>
+      <p class="page-subtitle">Ingest → Log Analysis → Correlation (⇄ zoom handoff) → Prediction → Advisor. Deterministic code computes every number; the Verifier checks every generated sentence.</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="btn btn-sm" id="ag-refresh-btn">
+        <i data-lucide="refresh-cw"></i>
+        <span>Refresh Trace</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="ag-empty"></div>
+
+  <div id="ag-content">
+    <div class="section card card-accent-purple">
+      <div class="card-header">
+        <div class="card-title" id="ag-run-title">Agent Execution Pipeline</div>
+        <span class="section-caption">Click any stage to inspect its JSON output below</span>
+      </div>
+      <div id="ag-pipeline-host"></div>
+      <div id="ag-stage-output" style="margin-top:14px"></div>
+    </div>
+
+    <div class="section card hidden" id="ag-plpe-section">
+      <div class="card-header">
+        <div>
+          <div class="card-title" style="display:flex;align-items:center;gap:8px">
+            <i data-lucide="cpu"></i>
+            <span>Parallel Log Processing Engine (PLPE)</span>
+          </div>
+          <div class="section-caption" id="ag-plpe-subtitle">Inside Log Analysis Agent · Dataset Analyzer → Chunk Distributor → Worker Pool → Aggregator &amp; Drain3 → Validation</div>
+        </div>
+        <div id="ag-plpe-badge" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"></div>
+      </div>
+      <div id="ag-plpe-flow" class="plpe-flow"></div>
+      <div id="ag-plpe-workers" class="plpe-workers-grid"></div>
+      <div id="ag-plpe-chunks" style="margin-top:12px"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="layers"></i><span>Agent Steps</span></div>
+      </div>
+      <div id="ag-steps-table"></div>
+    </div>
+
+    <div class="section secondary-panel" id="ag-tools-section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="wrench"></i><span>Log Analysis Tool Steps</span></div>
+      </div>
+      <div id="ag-tools-table"></div>
+    </div>
+
+    <div class="section hidden" id="ag-zoom-section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="zoom-in"></i><span>Zoom Handoff (Correlation → Log Analysis)</span></div>
+      </div>
+      <div id="ag-zoom-table"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="shield-check"></i><span>Verifier Verdicts</span></div>
+        <span class="section-caption">rules = LLM off · approved = LLM text passed · fallback = LLM text rejected and rules text used</span>
+      </div>
+      <div id="ag-verdicts-table"></div>
+    </div>
+
+    <div class="section hidden" id="ag-llm-section">
+      <div class="section-header">
+        <div class="section-title"><i data-lucide="sparkles"></i><span>LLM Calls</span></div>
+      </div>
+      <div id="ag-llm-table"></div>
+    </div>
+
+    <div class="section" id="ag-raw-trace"></div>
+  </div>
+</section>

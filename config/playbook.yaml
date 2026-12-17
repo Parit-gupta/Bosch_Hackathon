@@ -1,0 +1,45 @@
+# Pattern -> recommended actions (CLAUDE.md §4). We recommend; a human approves and executes every action.
+# Each action: confidence 0-1, expected impact, expected recovery time, basis (why this action) and
+# risk_of_action (what can go wrong if a human runs it). basis/risk_of_action: idea from Parit's repo.
+
+patterns:
+  memory_saturation:
+    signals: [ram_pct]
+    keywords: [out of memory, oom, memory]
+    actions:
+      - {action: "Scale up the service or raise its memory limit", confidence: 0.7, impact: "stops out-of-memory kills and slowdowns", recovery_time: "5-15 min", basis: "standard runbook step for memory saturation", risk_of_action: "low: more capacity, costs more; a leak will come back"}
+  cpu_saturation:
+    signals: [vcpu_pct]
+    keywords: [cpu]
+    actions:
+      - {action: "Scale out the service or move load to less busy hosts", confidence: 0.6, impact: "brings CPU and response time back to baseline", recovery_time: "5-15 min", basis: "standard runbook step for CPU saturation", risk_of_action: "low: moving load can briefly disturb running requests"}
+  disk_pressure:
+    signals: [disk_pct]
+    keywords: [disk, no space, quota]
+    actions:
+      - {action: "Free disk space and rotate logs", confidence: 0.7, impact: "restores writes", recovery_time: "10-30 min", basis: "standard runbook step for full disks", risk_of_action: "medium: deleting the wrong files loses data; archive before deleting"}
+  upstream_dependency_errors:
+    signals: [root_cause_other_service]
+    keywords: [connection refused, unavailable, timed out]
+    actions:
+      - {action: "Restart or fail over the upstream (root-cause) service", confidence: 0.6, impact: "clears the downstream errors", recovery_time: "2-10 min", basis: "the upstream service failed first (learned dependency order)", risk_of_action: "medium: a restart drops in-flight requests; fail over if a standby exists"}
+  latency_increase:
+    signals: [p95_latency_ms, max_latency_ms, rate_5xx]
+    keywords: [timeout, slow]
+    actions:
+      - {action: "Scale out the service and check its slowest dependency", confidence: 0.5, impact: "brings response time back to baseline", recovery_time: "5-15 min", basis: "standard runbook step for rising latency", risk_of_action: "low: scaling out is reversible; costs more while it runs"}
+  queue_backlog:
+    signals: []
+    keywords: [queue, backlog]
+    actions:
+      - {action: "Drain or clear the queue and scale consumers", confidence: 0.5, impact: "reduces waiting work", recovery_time: "5-15 min", basis: "standard runbook step for a queue backlog", risk_of_action: "high if the queue is cleared: queued work is lost; prefer draining"}
+  error_spike:
+    signals: [error_rate, warn_rate]
+    keywords: [error, exception, failed]
+    actions:
+      - {action: "Check the service's newest error lines and roll back its latest change", confidence: 0.5, impact: "reduces the error rate", recovery_time: "5-20 min", basis: "most error spikes follow a change; the evidence lines show which errors", risk_of_action: "medium: a rollback also removes the change's fixes"}
+  default:
+    signals: []
+    keywords: []
+    actions:
+      - {action: "Needs human review: inspect the evidence lines before acting", confidence: 0.3, impact: "unknown", recovery_time: "unknown", basis: "no playbook pattern matched the evidence", risk_of_action: "none: reading the evidence changes nothing"}

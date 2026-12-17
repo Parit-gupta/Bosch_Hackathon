@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logpulse"
+version = "0.1.0"
+description = "LogPulse: predictive incident intelligence from logs (Bosch BGSW AI Innovation Hackathon)"
+requires-python = ">=3.10"
+# Runtime dependencies are pinned in requirements.txt (install that first).
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

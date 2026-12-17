@@ -1,0 +1,54 @@
+<section class="page-validation">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Validation</h1>
+      <p class="page-subtitle">Accuracy on labelled failures, injected failure scenarios S1–S5, and stress tests T1–T12. Every number comes from saved runs.</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="btn btn-primary" id="val-eval-btn" title="Score the current run against labels next to its input">
+        <i data-lucide="check-circle-2"></i>
+        <span>Evaluate Current Run</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title"><i data-lucide="bar-chart-2"></i><span>Model &amp; Detector Comparison Benchmark</span></div>
+      <span class="section-caption" id="val-bench-caption">Adapts automatically: F1/Precision/Recall on labelled runs, transparent vote-rate agreement on unlabelled runs</span>
+    </div>
+    <div class="card">
+      <div class="chart-box" id="val-bench-chart"></div>
+      <div class="section-caption" id="val-bench-note" style="margin-top:8px"></div>
+      <div class="chart-guide">
+        <div><strong>Purpose:</strong> Compares individual detectors against the LogPulse fused ensemble—showing F1, Precision, and Recall when ground-truth labels exist, or transparent per-detector vote/flagged rates on unlabelled logs.</div>
+        <div><strong>Why it matters:</strong> Proves whether the multi-detector ensemble outperforms single detectors on labelled failures while never fabricating F1 scores when ground-truth labels are absent.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title"><i data-lucide="target"></i><span>Accuracy on Labelled Data</span></div>
+      <select id="val-eval-select" class="select hidden" style="min-width:260px" aria-label="Select evaluation run"></select>
+    </div>
+    <div id="val-eval-host" style="display:flex;flex-direction:column;gap:14px"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title"><i data-lucide="flask-conical"></i><span>Failure Scenarios S1–S5</span></div>
+      <span class="section-caption" id="val-scen-caption">Injected failure scenarios verifying lead time, root cause, and S5 spike silence</span>
+    </div>
+    <div id="val-scenarios-host"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title"><i data-lucide="shield"></i><span>Stress Tests T1–T12</span></div>
+      <span class="section-caption" id="val-stress-caption">Throughput, memory, robustness, and API load verification</span>
+    </div>
+    <div class="grid grid-4" id="val-stress-counts" style="margin-bottom:14px"></div>
+    <div id="val-stress-table"></div>
+  </div>
+</section>
