@@ -1,5 +1,7 @@
 # LogPulse: Predictive incident intelligence
 
+**Live Demo:** https://bosch-hackathon.onrender.com
+
 Bosch BGSW AI Innovation Hackathon (VIT Chennai, 7–8 Dec 2026). A multi-agent system that reads application and infrastructure logs, detects abnormal behaviour, correlates it across services, predicts failures and recommends actions, with evidence for every claim.
 
 **Design:** 4 agents (Log Analysis, Correlation, Prediction, Advisor) plus a deterministic Verifier and an adaptive **Parallel Log Processing Engine (PLPE)** inside the Log Analysis Agent. Code computes every number; an LLM (optional) only words the results, and anything it says that isn't in the data is rejected. Details: [ARCHITECTURE.md](ARCHITECTURE.md), [docs/PLPE_ARCHITECTURE.md](docs/PLPE_ARCHITECTURE.md), [CONTRIBUTIONS.md](CONTRIBUTIONS.md), and [README_PARIT.md](README_PARIT.md). Rules, plan and team lanes: [CLAUDE.md](CLAUDE.md). Team setup: [docs/TEAM.md](docs/TEAM.md).
